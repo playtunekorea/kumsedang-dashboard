@@ -1204,7 +1204,7 @@
     b.type = 'button';
     b.className = 'lantern' + (mine ? ' mine' : '');
     b.style.setProperty('--x', item.x + '%');
-    b.style.setProperty('--y', Math.min(item.y, 20) + '%');
+    b.style.setProperty('--y', (mine ? Math.min(item.y, 20) : item.y) + '%');
     b.style.setProperty('--s', item.s == null ? 1 : item.s);
     b.style.setProperty('--d', (7.5 + (index % 5) * 0.9) + 's');
     b.style.setProperty('--de', (-index * 1.3) + 's');
