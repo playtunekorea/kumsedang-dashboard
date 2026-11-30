@@ -187,6 +187,7 @@
     { "emoji": "🔗", "label": "리틀리", "href": "https://litt.ly/kumsedang" },
     { "emoji": "🔮", "label": "사주랩", "href": "https://kumsedang.sajulab.kr/newyear2027" },
     { "emoji": "✍️", "label": "블로그", "href": "https://blog.naver.com/ezwave" },
-    { "emoji": "☕", "label": "카페", "href": "https://cafe.naver.com/nihaosz" }
+    { "emoji": "☕", "label": "카페", "href": "https://cafe.naver.com/nihaosz" },
+    { "emoji": "💾", "label": "깃허브", "href": "https://github.com/playtunekorea/kumsedang-dashboard" }
   ]
 }

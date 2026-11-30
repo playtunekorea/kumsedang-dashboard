@@ -283,11 +283,20 @@
       '</article>';
     }).join('');
 
-    var rows = (d.upcoming || []).map(function (u) {
+    function monthLabelOf(list) {
+      if (!list || !list.length) return '';
+      var last = (list[list.length - 1].date || today).slice(5, 7);
+      var first = (list[0].date || today).slice(5, 7);
+      if (last === first) return Number(first) + '월';
+      return Number(first) + '~' + Number(last) + '월';
+    }
+    var rows = (d.upcoming || []).filter(function (u) {
+      return daysBetween(today, u.date || today) >= 0;
+    }).map(function (u) {
       var dt = u.date || today;
       var parts = dt.split('-');
       var dd = daysBetween(today, dt);
-      var rel = dd === 0 ? '오늘' : dd === 1 ? '내일' : dd > 1 ? 'D-' + dd : dd === -1 ? '어제' : '';
+      var rel = dd === 0 ? '오늘' : dd === 1 ? '내일' : dd > 1 ? 'D-' + dd : '';
       var wd = WD[new Date(dt + 'T00:00:00').getDay()] || '';
       return '<div class="row' + (dd === 0 ? ' today' : '') + '">' +
         '<div class="when"><b>' + esc(parts[1] ? parts[1] + '.' + parts[2] : dt) + '</b>' +
@@ -306,8 +315,8 @@
     app.innerHTML =
       '<div class="sec-head"><h3>채널 현황</h3><span>' + (d.channels || []).length + '개</span></div>' +
       '<div class="cards">' + cards + '</div>' +
-      '<div class="sec-head"><h3>다가오는 일정</h3><span>12월</span></div>' +
-      '<div class="list">' + rows + '</div>' +
+      '<div class="sec-head"><h3>다가오는 일정</h3><span>' + esc(monthLabelOf(d.upcoming)) + '</span></div>' +
+      '<div class="list">' + (rows || '<div class="row"><div class="what"><b>예정된 일정이 없습니다</b><span>다음 점검에서 갱신됩니다</span></div></div>') + '</div>' +
       '<div class="sec-head"><h3>바로 가기</h3><span></span></div>' +
       '<div class="links">' + links + '</div>';
   }
