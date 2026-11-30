@@ -1,0 +1,192 @@
+{
+  "updatedAt": "2026-11-30T20:41:00+09:00",
+  "updatedLabel": "11월 30일 20:41 점검 기준",
+  "nextCheck": "다음 자동 점검 12월 1일 09:30",
+  "headline": {
+    "title": "5채널 정상 운영 중",
+    "sub": "확인 대기 2건 · 오늘 오전 점검부터 재개",
+    "tone": "ok"
+  },
+  "chips": [
+    { "label": "자동 점검", "value": "09:30 · 14:00 · 20:30", "tone": "ok" },
+    { "label": "확인 대기", "value": "2건", "tone": "wait" }
+  ],
+  "channels": [
+    {
+      "id": "daangn",
+      "emoji": "🥕",
+      "name": "당근 광고",
+      "handle": "금세당 #1 · 간편모드",
+      "status": "집행 중",
+      "tone": "live",
+      "metrics": [
+        { "label": "하루 예산", "value": "10,000원" },
+        { "label": "소재", "value": "5종", "sub": "모두 광고중" },
+        { "label": "노출 · 클릭", "value": "5 · 0", "sub": "11-30 20:41" },
+        { "label": "무상캐시", "value": "23,000원" }
+      ],
+      "note": "11-30 16:20 시작 · 12-02 16:30 2일차 결산 예정",
+      "url": "https://business.daangn.com"
+    },
+    {
+      "id": "youtube",
+      "emoji": "🎧",
+      "name": "유튜브",
+      "handle": "@playtunekorea",
+      "status": "정상",
+      "tone": "ok",
+      "metrics": [
+        { "label": "미답변 댓글", "value": "0" },
+        { "label": "새 포크 영상", "value": "211회", "sub": "+33" },
+        { "label": "30곡 모음", "value": "40회", "sub": "+8" },
+        { "label": "어른의 하루", "value": "48회", "sub": "댓글 11" }
+      ],
+      "note": "감성 포크 · 밤 발라드 전용 채널",
+      "url": "https://www.youtube.com/@playtunekorea"
+    },
+    {
+      "id": "threads",
+      "emoji": "🧵",
+      "name": "스레드",
+      "handle": "@kumsedang",
+      "status": "정상",
+      "tone": "ok",
+      "metrics": [
+        { "label": "팔로워", "value": "14", "sub": "목표 100" },
+        { "label": "30일 조회", "value": "6,551", "sub": "+6" },
+        { "label": "조회한 사람", "value": "4,974" },
+        { "label": "반응", "value": "52" }
+      ],
+      "note": "최근 글 11-30 게시 · 새 답글·멘션 0",
+      "url": "https://www.threads.com/@kumsedang"
+    },
+    {
+      "id": "sajulab",
+      "emoji": "🔮",
+      "name": "사주랩",
+      "handle": "kumsedang.sajulab.kr",
+      "status": "확인 대기",
+      "tone": "wait",
+      "metrics": [
+        { "label": "랜딩 방문", "value": "25", "sub": "30일 · 11-28" },
+        { "label": "신청", "value": "0", "sub": "유입이 병목" },
+        { "label": "판매 상품", "value": "3종", "sub": "9,900~29,800원" },
+        { "label": "3주차 1단계", "value": "승인 대기" }
+      ],
+      "note": "12-01 09:05 승인 확인 · 새 주문은 매일 09:00",
+      "url": "https://kumsedang.sajulab.kr/newyear2027"
+    },
+    {
+      "id": "naver",
+      "emoji": "☕",
+      "name": "니하오선전 · 블로그",
+      "handle": "카페 nihaosz · blog/ezwave",
+      "status": "정상",
+      "tone": "ok",
+      "metrics": [
+        { "label": "카페 멤버", "value": "13", "sub": "+1" },
+        { "label": "카페 글", "value": "44" },
+        { "label": "블로그 글 · 이웃", "value": "17 · 10" },
+        { "label": "오늘 방문", "value": "5" }
+      ],
+      "note": "최신 글 11-27 · 새 댓글·가입 0",
+      "url": "https://cafe.naver.com/nihaosz",
+      "url2": { "label": "블로그", "href": "https://blog.naver.com/ezwave" }
+    }
+  ],
+  "upcoming": [
+    {
+      "date": "2026-12-01",
+      "time": "08:00",
+      "title": "기상 전화",
+      "tag": "매일",
+      "tone": "ok"
+    },
+    {
+      "date": "2026-12-01",
+      "time": "09:00",
+      "title": "사주랩 새 주문 확인",
+      "tag": "매일",
+      "tone": "ok"
+    },
+    {
+      "date": "2026-12-01",
+      "time": "09:05",
+      "title": "사주랩 3주차 1단계 승인 확인",
+      "tag": "확인",
+      "tone": "wait"
+    },
+    {
+      "date": "2026-12-01",
+      "time": "09:30 · 14:00 · 20:30",
+      "title": "5채널 통합 점검",
+      "tag": "매일",
+      "tone": "ok"
+    },
+    {
+      "date": "2026-12-02",
+      "time": "10:00",
+      "title": "상표 정보변경 승인 · 출원번호통지서 확인",
+      "tag": "특허로",
+      "tone": "wait"
+    },
+    {
+      "date": "2026-12-02",
+      "time": "",
+      "title": "디하클 무료 자료 3종 도착",
+      "tag": "자료",
+      "tone": "ok"
+    },
+    {
+      "date": "2026-12-02",
+      "time": "16:30",
+      "title": "당근 광고 2일차 결산",
+      "tag": "광고",
+      "tone": "wait"
+    },
+    {
+      "date": "2026-12-03",
+      "time": "18:00",
+      "title": "사알못 자사몰 강의",
+      "tag": "강의",
+      "tone": "ok"
+    },
+    {
+      "date": "2026-12-04",
+      "time": "22:00",
+      "title": "사알못 자사몰 강의 (2차)",
+      "tag": "강의",
+      "tone": "ok"
+    },
+    {
+      "date": "2026-12-07",
+      "time": "",
+      "title": "가비아 MONKA.CO.KR · .KR 삭제 예정",
+      "tag": "연장 결정",
+      "tone": "warn"
+    },
+    {
+      "date": "2026-12-17",
+      "time": "",
+      "title": "아시아나 마일리지 통합",
+      "tag": "마감",
+      "tone": "warn"
+    },
+    {
+      "date": "2026-12-18",
+      "time": "",
+      "title": "Suno 음원 발매 가이드 파일 다운로드 기한",
+      "tag": "마감",
+      "tone": "warn"
+    }
+  ],
+  "links": [
+    { "emoji": "🎧", "label": "유튜브", "href": "https://www.youtube.com/@playtunekorea" },
+    { "emoji": "🧵", "label": "스레드", "href": "https://www.threads.com/@kumsedang" },
+    { "emoji": "📸", "label": "인스타그램", "href": "https://www.instagram.com/kumsedang" },
+    { "emoji": "🔗", "label": "리틀리", "href": "https://litt.ly/kumsedang" },
+    { "emoji": "🔮", "label": "사주랩", "href": "https://kumsedang.sajulab.kr/newyear2027" },
+    { "emoji": "✍️", "label": "블로그", "href": "https://blog.naver.com/ezwave" },
+    { "emoji": "☕", "label": "카페", "href": "https://cafe.naver.com/nihaosz" }
+  ]
+}

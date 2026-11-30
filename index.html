@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="금세당 현황판">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0e12">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="금세당 · 유튜브 AI 비서실 현황판">
+<title>금세당 · AI 비서실 현황판</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#0d0e12;
+    --bg2:#12141b;
+    --card:#171a23;
+    --card2:#1d2130;
+    --line:rgba(255,255,255,.07);
+    --line2:rgba(212,175,55,.28);
+    --txt:#eceef4;
+    --muted:#9298a8;
+    --muted2:#6f7686;
+    --gold:#d9b95c;
+    --gold-soft:rgba(217,185,92,.14);
+    --ok:#5ad1a0;
+    --wait:#f0c14b;
+    --warn:#ff8a8a;
+    --live:#7cc6ff;
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(217,185,92,.10), transparent 60%),
+      radial-gradient(90% 50% at 100% 0%, rgba(90,140,255,.07), transparent 55%),
+      var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:16px;
+    line-height:1.45;
+    min-height:100vh;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+  /* ---------- header ---------- */
+  header{
+    padding-top:calc(20px + env(safe-area-inset-top));
+    padding-bottom:14px;
+    position:relative;
+  }
+  .brand{display:flex;align-items:center;gap:11px}
+  .seal{
+    width:40px;height:40px;flex:0 0 40px;border-radius:12px;
+    background:linear-gradient(150deg,#e6cd82,#b8922f);
+    color:#231a06;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:20px;letter-spacing:-.5px;
+    box-shadow:0 6px 18px rgba(217,185,92,.22);
+  }
+  .brand h1{margin:0;font-size:17px;font-weight:750;letter-spacing:-.3px}
+  .brand p{margin:1px 0 0;font-size:11.5px;color:var(--muted);letter-spacing:.1px}
+
+  .hero{
+    margin-top:16px;padding:15px 16px;border-radius:var(--r);
+    background:linear-gradient(160deg,rgba(217,185,92,.12),rgba(255,255,255,.02) 55%);
+    border:1px solid var(--line2);
+    display:flex;align-items:center;gap:12px;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;background:var(--ok);
+       box-shadow:0 0 0 4px rgba(90,209,160,.14)}
+  .dot.wait{background:var(--wait);box-shadow:0 0 0 4px rgba(240,193,75,.14)}
+  .hero-txt h2{margin:0;font-size:16.5px;font-weight:750;letter-spacing:-.3px}
+  .hero-txt p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+
+  .chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .chip{
+    flex:1 1 0;min-width:130px;padding:9px 11px;border-radius:13px;
+    background:var(--card);border:1px solid var(--line);
+  }
+  .chip span{display:block;font-size:10.5px;color:var(--muted2);letter-spacing:.2px}
+  .chip strong{display:block;margin-top:2px;font-size:12.5px;font-weight:650;color:var(--txt)}
+  .chip.wait strong{color:var(--wait)}
+
+  /* ---------- section ---------- */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:24px 2px 10px}
+  .sec-head h3{margin:0;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.4px}
+  .sec-head span{font-size:11px;color:var(--muted2)}
+
+  /* ---------- cards ---------- */
+  .cards{display:flex;flex-direction:column;gap:11px}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--r);
+    padding:14px 14px 12px;
+    box-shadow:0 8px 24px rgba(0,0,0,.22);
+  }
+  .card-top{display:flex;align-items:flex-start;gap:11px}
+  .ico{
+    width:36px;height:36px;flex:0 0 36px;border-radius:11px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .card-top h2{margin:1px 0 0;font-size:15.5px;font-weight:730;letter-spacing:-.2px}
+  .handle{margin:1px 0 0;font-size:11.5px;color:var(--muted2)}
+  .pill{
+    margin-left:auto;flex:0 0 auto;font-size:10.5px;font-weight:700;
+    padding:4px 9px;border-radius:999px;letter-spacing:.2px;white-space:nowrap;
+  }
+  .pill.ok{color:var(--ok);background:rgba(90,209,160,.12);border:1px solid rgba(90,209,160,.28)}
+  .pill.wait{color:var(--wait);background:rgba(240,193,75,.12);border:1px solid rgba(240,193,75,.28)}
+  .pill.live{color:var(--live);background:rgba(124,198,255,.12);border:1px solid rgba(124,198,255,.28)}
+
+  .metrics{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:12px;
+    background:var(--line);border-radius:12px;overflow:hidden;
+  }
+  .m{background:#161922;padding:9px 11px}
+  .m i{display:block;font-style:normal;font-size:10.5px;color:var(--muted2);letter-spacing:.1px}
+  .m b{display:block;margin-top:2px;font-size:16px;font-weight:750;letter-spacing:-.4px}
+  .m small{display:block;font-size:10px;color:var(--muted2);margin-top:1px;font-weight:500}
+  .note{
+    margin:11px 0 0;font-size:11.5px;color:var(--muted);
+    display:flex;gap:6px;align-items:flex-start;
+  }
+  .note::before{content:"›";color:var(--gold);font-weight:700;line-height:1.2}
+  .foot{display:flex;align-items:center;gap:10px;margin-top:11px}
+  .open{
+    margin-left:auto;font-size:11.5px;font-weight:650;color:var(--gold);
+    text-decoration:none;padding:5px 11px;border-radius:999px;
+    background:var(--gold-soft);border:1px solid var(--line2);white-space:nowrap;
+  }
+  .open2{font-size:11.5px;color:var(--muted);text-decoration:none}
+
+  /* ---------- upcoming ---------- */
+  .list{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    overflow:hidden;
+  }
+  .row{display:flex;gap:11px;padding:12px 14px;border-top:1px solid var(--line);align-items:flex-start}
+  .row:first-child{border-top:0}
+  .row.today{background:linear-gradient(90deg,rgba(217,185,92,.10),transparent)}
+  .when{flex:0 0 52px;text-align:left}
+  .when b{display:block;font-size:12.5px;font-weight:750;letter-spacing:-.2px}
+  .when span{display:block;font-size:10px;color:var(--muted2);margin-top:1px}
+  .row.today .when b{color:var(--gold)}
+  .what{flex:1 1 auto;min-width:0}
+  .what b{display:block;font-size:13px;font-weight:620;letter-spacing:-.2px;line-height:1.35}
+  .what span{display:block;font-size:10.5px;color:var(--muted2);margin-top:2px}
+  .tag{
+    flex:0 0 auto;font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:6px;
+    color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);
+    white-space:nowrap;margin-top:1px;
+  }
+  .tag.wait{color:var(--wait);border-color:rgba(240,193,75,.25);background:rgba(240,193,75,.08)}
+  .tag.warn{color:var(--warn);border-color:rgba(255,138,138,.25);background:rgba(255,138,138,.08)}
+
+  /* ---------- links ---------- */
+  .links{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .links a{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:11px 4px;border-radius:13px;text-decoration:none;
+    background:var(--card);border:1px solid var(--line);
+    font-size:10.5px;color:var(--muted);font-weight:600;
+  }
+  .links a em{font-style:normal;font-size:17px}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:26px;text-align:center;padding:0 4px}
+  footer p{margin:0;font-size:10.5px;color:var(--muted2);line-height:1.7}
+  .refresh{
+    margin-top:12px;display:inline-flex;align-items:center;gap:6px;
+    font:inherit;font-size:11.5px;font-weight:650;color:var(--muted);
+    background:var(--card);border:1px solid var(--line);
+    padding:8px 16px;border-radius:999px;
+  }
+  .refresh:active{transform:scale(.97)}
+  .err{padding:18px;border-radius:14px;background:rgba(255,138,138,.08);
+       border:1px solid rgba(255,138,138,.25);color:#ffb3b3;font-size:13px;text-align:center}
+  @media (prefers-color-scheme:light){ /* 다크 고정 */ }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="seal">今</div>
+      <div>
+        <h1>금세당 · AI 비서실</h1>
+        <p id="updated">불러오는 중…</p>
+      </div>
+    </div>
+
+    <div class="hero" id="hero" hidden>
+      <span class="dot" id="heroDot"></span>
+      <div class="hero-txt">
+        <h2 id="heroTitle"></h2>
+        <p id="heroSub"></p>
+      </div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>
+    <p id="footNote"></p>
+    <button class="refresh" id="refresh" type="button">↻ 새로고침</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function todayKST() {
+    var d = new Date();
+    return new Date(d.getTime() + (d.getTimezoneOffset() * 60000) + 9 * 3600000);
+  }
+  function ymd(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function daysBetween(from, to) {
+    var a = new Date(from + 'T00:00:00'), b = new Date(to + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+
+  function render(d) {
+    document.getElementById('updated').textContent = d.updatedLabel || '';
+    document.getElementById('footNote').innerHTML =
+      esc(d.updatedLabel || '') + ' · ' + esc(d.nextCheck || '') +
+      '<br>Pickle이 자동으로 갱신합니다';
+
+    var h = d.headline || {};
+    var hero = document.getElementById('hero');
+    if (h.title) {
+      hero.hidden = false;
+      document.getElementById('heroTitle').textContent = h.title;
+      document.getElementById('heroSub').textContent = h.sub || '';
+      document.getElementById('heroDot').className = 'dot' + (h.tone && h.tone !== 'ok' ? ' ' + h.tone : '');
+    }
+
+    document.getElementById('chips').innerHTML = (d.chips || []).map(function (c) {
+      return '<div class="chip ' + esc(c.tone || '') + '"><span>' + esc(c.label) +
+        '</span><strong>' + esc(c.value) + '</strong></div>';
+    }).join('');
+
+    var today = ymd(todayKST());
+
+    var cards = (d.channels || []).map(function (c) {
+      var m = (c.metrics || []).map(function (x) {
+        return '<div class="m"><i>' + esc(x.label) + '</i><b>' + esc(x.value) + '</b>' +
+          (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</div>';
+      }).join('');
+      var link = c.url
+        ? '<a class="open" href="' + esc(c.url) + '" target="_blank" rel="noopener">열기 ›</a>'
+        : '';
+      var link2 = c.url2
+        ? '<a class="open2" href="' + esc(c.url2.href) + '" target="_blank" rel="noopener">' + esc(c.url2.label) + ' ›</a>'
+        : '';
+      return '<article class="card">' +
+        '<div class="card-top">' +
+          '<div class="ico">' + esc(c.emoji) + '</div>' +
+          '<div><h2>' + esc(c.name) + '</h2><p class="handle">' + esc(c.handle) + '</p></div>' +
+          '<span class="pill ' + esc(c.tone || 'ok') + '">' + esc(c.status) + '</span>' +
+        '</div>' +
+        '<div class="metrics">' + m + '</div>' +
+        (c.note ? '<p class="note">' + esc(c.note) + '</p>' : '') +
+        '<div class="foot">' + link2 + link + '</div>' +
+      '</article>';
+    }).join('');
+
+    var rows = (d.upcoming || []).map(function (u) {
+      var dt = u.date || today;
+      var parts = dt.split('-');
+      var dd = daysBetween(today, dt);
+      var rel = dd === 0 ? '오늘' : dd === 1 ? '내일' : dd > 1 ? 'D-' + dd : dd === -1 ? '어제' : '';
+      var wd = WD[new Date(dt + 'T00:00:00').getDay()] || '';
+      return '<div class="row' + (dd === 0 ? ' today' : '') + '">' +
+        '<div class="when"><b>' + esc(parts[1] ? parts[1] + '.' + parts[2] : dt) + '</b>' +
+        '<span>' + esc(wd ? '(' + wd + ') ' + (rel || '') : rel) + '</span></div>' +
+        '<div class="what"><b>' + esc(u.title) + '</b>' +
+        (u.time ? '<span>' + esc(u.time) + '</span>' : '') + '</div>' +
+        '<span class="tag ' + esc(u.tone || '') + '">' + esc(u.tag || '') + '</span>' +
+      '</div>';
+    }).join('');
+
+    var links = (d.links || []).map(function (l) {
+      return '<a href="' + esc(l.href) + '" target="_blank" rel="noopener"><em>' + esc(l.emoji) +
+        '</em>' + esc(l.label) + '</a>';
+    }).join('');
+
+    app.innerHTML =
+      '<div class="sec-head"><h3>채널 현황</h3><span>' + (d.channels || []).length + '개</span></div>' +
+      '<div class="cards">' + cards + '</div>' +
+      '<div class="sec-head"><h3>다가오는 일정</h3><span>12월</span></div>' +
+      '<div class="list">' + rows + '</div>' +
+      '<div class="sec-head"><h3>바로 가기</h3><span></span></div>' +
+      '<div class="links">' + links + '</div>';
+  }
+
+  function load() {
+    var url = 'data.json?t=' + Date.now();
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(render)
+      .catch(function () {
+        app.innerHTML = '<div class="err">현황 데이터를 불러오지 못했어요.<br>잠시 뒤 새로고침해 주세요.</div>';
+      });
+  }
+
+  document.getElementById('refresh').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>
