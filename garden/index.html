@@ -1217,7 +1217,7 @@
     fl.appendChild(el('span', 'cap'));
     fl.appendChild(el('span', 'cap b'));
     fl.appendChild(el('span', 'tassel'));
-    fl.appendChild(el('span', 'name', item.cat));
+    fl.appendChild(el('span', 'name', mine ? '내 소원' : item.cat));
     b.appendChild(fl);
 
     b.addEventListener('click', function () { openWish(item, mine); });
