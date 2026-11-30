@@ -228,6 +228,8 @@
   .lantern.mine .body{
     background:radial-gradient(circle at 50% 28%,#fff6dd,#ffd9a1 40%,#f0a85c 72%,#c96b28 100%);
   }
+  .lantern.fresh .body{animation:newGlow 2.6s ease-out 1}
+  @keyframes newGlow{0%{filter:brightness(2.4)}60%{filter:brightness(1.4)}100%{filter:brightness(1)}}
 
   /* hero text */
   .hero-inner{
@@ -1387,7 +1389,7 @@
     var sw = document.getElementById('resSwatch');
     sw.style.background = c.h;
     document.getElementById('resColor').textContent = c.n;
-    document.getElementById('resTime').textContent = T[(i * 2 + daySeed()) % T.length];
+    document.getElementById('resTime').textContent = T[(i * 3 + 1 + daySeed()) % T.length];
   }
 
   drawBtn.addEventListener('click', function () {
