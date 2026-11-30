@@ -680,7 +680,8 @@
 
   /* ───────── mini music bar ───────── */
   .musicbar{
-    position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
+    position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:calc(100% - 24px);max-width:440px;
     z-index:60;display:flex;align-items:center;gap:11px;
     padding:8px 10px 8px 8px;border-radius:999px;
     background:rgba(9,14,25,.86);
@@ -718,15 +719,16 @@
   .mb-ext svg{width:13px;height:13px;fill:#9aa3b8}
 
   .sheet{
-    position:fixed;left:0;right:0;z-index:59;
+    position:fixed;left:50%;transform:translate(-50%,120%);
+    width:100%;max-width:460px;z-index:59;
     bottom:calc(66px + env(safe-area-inset-bottom));
     background:#080d18;border-top:1px solid rgba(216,182,103,.22);
-    visibility:hidden;transform:translateY(120%);
+    visibility:hidden;
     transition:transform .4s cubic-bezier(.2,.8,.2,1), visibility .4s ease;
     padding:10px 10px 12px;
     box-shadow:0 -14px 40px rgba(0,0,0,.55);
   }
-  .sheet.open{visibility:visible;transform:none}
+  .sheet.open{visibility:visible;transform:translate(-50%,0)}
   .sheet-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
   .sheet-top span{font-size:10px;letter-spacing:.2em;color:rgba(216,182,103,.7);font-family:var(--serif)}
   .sheet-top button{
@@ -1418,7 +1420,8 @@
   var PAUSE_PATH = 'M7 5h4v14H7zM13 5h4v14h-4z';
 
   function setIcon(playing) {
-    barIcon.innerHTML = '<path d="' + (playing ? PAUSE_PATH : PLAY_PATH) + '"/>';
+    var p = barIcon.querySelector('path');
+    if (p) p.setAttribute('d', playing ? PAUSE_PATH : PLAY_PATH);
     barPlay.setAttribute('aria-label', playing ? '음악 멈추기' : '음악 재생');
   }
 
@@ -1459,9 +1462,8 @@
     else { openPlayer(); toast('달빛 정원의 노래를 켰어요 🎧'); }
   });
   document.getElementById('sheetClose').addEventListener('click', function () { closePlayer(); });
-  document.getElementById('musicbar').addEventListener('click', function (e) {
-    if (e.target.closest('a') || e.target.closest('button')) return;
-    toggleSheet();
+  Array.prototype.forEach.call(document.querySelectorAll('.mb-text, .mini-disc'), function (n) {
+    n.addEventListener('click', function () { toggleSheet(); });
   });
   document.getElementById('sectionPlay').addEventListener('click', function () {
     openPlayer();
