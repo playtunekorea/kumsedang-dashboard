@@ -106,6 +106,11 @@
     overflow:hidden;
     isolation:isolate;
   }
+  .hero::before{
+    content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:min(150%,760px);height:56%;z-index:0;pointer-events:none;
+    background:radial-gradient(58% 60% at 50% 82%, rgba(118,150,205,.16), rgba(80,110,170,.06) 52%, transparent 76%);
+  }
   .topbar{
     display:flex;align-items:center;gap:9px;
     font-family:var(--serif);font-size:12.5px;letter-spacing:.34em;
@@ -125,7 +130,7 @@
 
   /* moon */
   .moon-wrap{
-    position:absolute;top:9%;right:7%;width:112px;height:112px;z-index:1;
+    position:absolute;top:3%;right:4%;width:112px;height:112px;z-index:1;
     pointer-events:none;
   }
   .moon-glow{
@@ -157,7 +162,11 @@
   @keyframes drift{0%{transform:translateX(-6%)}50%{transform:translateX(8%)}100%{transform:translateX(-6%)}}
 
   /* lanterns */
-  .lantern-field{position:absolute;inset:0;z-index:3;pointer-events:none}
+  .lantern-field{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:620px;height:40%;
+    z-index:3;pointer-events:none;
+  }
   .lantern{
     position:absolute;left:var(--x);top:var(--y);
     width:52px;height:78px;padding:0;border:0;background:none;
@@ -222,7 +231,7 @@
   /* hero text */
   .hero-inner{
     position:relative;z-index:5;text-align:center;
-    margin:auto 0;padding:0 8px;max-width:420px;
+    margin:auto 0 0;padding:0 8px;max-width:420px;
   }
   .eyebrow{
     display:inline-flex;align-items:center;gap:8px;
@@ -262,7 +271,7 @@
   .hero-foot{
     position:relative;z-index:5;width:100%;max-width:360px;
     display:flex;flex-direction:column;align-items:center;gap:14px;
-    margin-top:auto;
+    margin-top:26px;margin-bottom:26vh;
   }
   .btn-gold{
     display:inline-flex;align-items:center;justify-content:center;gap:9px;
@@ -288,13 +297,13 @@
   /* hanok silhouette */
   .hanok-wrap{
     position:absolute;left:50%;bottom:0;transform:translateX(-50%);
-    width:100%;max-width:620px;height:40%;min-height:230px;
+    width:100%;max-width:620px;height:38%;min-height:230px;
     z-index:2;pointer-events:none;
   }
   .hanok-wrap svg{width:100%;height:100%}
   .hanok-wrap::before{
-    content:"";position:absolute;inset:auto 0 0 0;height:60%;
-    background:linear-gradient(180deg,transparent,rgba(5,8,15,.55) 55%,rgba(5,8,15,.92));
+    content:"";position:absolute;inset:auto 0 0 0;height:22%;
+    background:linear-gradient(180deg,transparent,rgba(5,8,15,.75));
   }
   .win-glow{
     position:absolute;left:50%;bottom:26%;width:120px;height:70px;
@@ -730,6 +739,12 @@
     .scrolls{padding-left:0;padding-right:0}
     .scroll-card{flex-basis:46%}
   }
+  @media (min-width:720px){
+    .moon-wrap{right:calc(50% - 250px);top:4%}
+    .hero-inner{max-width:460px}
+    .hero-foot{max-width:360px;margin-bottom:30vh}
+  }
+
   @media (max-height:700px){
     .hero h1{font-size:41px;margin-top:14px}
     .moon-wrap{width:92px;height:92px}
@@ -796,11 +811,14 @@
         </g>
         <!-- pavilion (left) -->
         <g>
-          <path d="M18 168 C26 160 34 155 46 150 L58 145 L70 150 C82 155 90 160 98 168 C92 164 86 162 80 162 L36 162 C30 162 24 164 18 168 Z" fill="url(#roofG)"/>
-          <rect x="30" y="166" width="56" height="44" fill="#070c17"/>
-          <rect x="36" y="174" width="9" height="24" fill="url(#winG)" opacity=".5"/>
-          <rect x="52" y="174" width="9" height="24" fill="url(#winG)" opacity=".38"/>
-          <rect x="68" y="174" width="9" height="24" fill="url(#winG)" opacity=".46"/>
+          <path d="M18 168 C26 160 34 155 46 150 L58 145 L70 150 C82 155 90 160 98 168 C92 164 86 162 80 162 L36 162 C30 162 24 164 18 168 Z"
+                fill="url(#roofG)" stroke="rgba(168,190,226,.16)" stroke-width="1"/>
+          <rect x="30" y="166" width="56" height="44" fill="#060a13"/>
+          <g fill="#070c17">
+            <rect x="36" y="174" width="9" height="24" fill="url(#winG)" opacity=".62"/>
+            <rect x="52" y="174" width="9" height="24" fill="url(#winG)" opacity=".5"/>
+            <rect x="68" y="174" width="9" height="24" fill="url(#winG)" opacity=".56"/>
+          </g>
           <g fill="#0a1220">
             <rect x="30" y="166" width="4" height="44"/><rect x="52" y="166" width="3" height="44"/>
             <rect x="82" y="166" width="4" height="44"/>
@@ -810,13 +828,17 @@
         <g>
           <!-- roof -->
           <path d="M86 160 C100 148 120 138 146 126 L195 104 L244 126 C270 138 290 148 304 160
-                   C294 152 282 149 268 149 L122 149 C108 149 96 152 86 160 Z" fill="url(#roofG)"/>
+                   C294 152 282 149 268 149 L122 149 C108 149 96 152 86 160 Z"
+                fill="url(#roofG)" stroke="rgba(168,190,226,.22)" stroke-width="1.2"/>
+          <path d="M108 146 C126 132 146 121 166 112 L195 101 L224 112 C244 121 264 132 282 146"
+                fill="none" stroke="rgba(168,190,226,.10)" stroke-width="1"/>
+          <path d="M120 144 L132 133 M240 133 L252 144" stroke="rgba(168,190,226,.07)" stroke-width="1"/>
           <path d="M84 161 C76 159 70 152 66 142" stroke="#0a1120" stroke-width="4" fill="none" stroke-linecap="round"/>
           <path d="M306 161 C314 159 320 152 324 142" stroke="#0a1120" stroke-width="4" fill="none" stroke-linecap="round"/>
           <path d="M188 106 L195 98 L202 106" stroke="#0d1526" stroke-width="3" fill="none"/>
           <!-- body -->
           <rect x="112" y="149" width="166" height="62" fill="#080d18"/>
-          <g fill="url(#winG)" opacity=".72">
+          <g fill="url(#winG)" opacity=".92" style="filter:drop-shadow(0 0 9px rgba(255,178,110,.55))">
             <rect x="128" y="162" width="24" height="30" rx="1"/>
             <rect x="160" y="162" width="24" height="30" rx="1"/>
             <rect x="192" y="162" width="24" height="30" rx="1"/>
@@ -1148,11 +1170,11 @@
 
   /* ── wish lantern data (examples, not testimonials) ── */
   var EXAMPLES = [
-    { cat: '건강', text: '올 한 해, 가족 모두 병 없이 지내게 해 주세요.', x: 9, y: 15 },
-    { cat: '재물', text: '하는 일마다 물길이 트여, 손에 쥐는 것이 넉넉하길.', x: 67, y: 9 },
-    { cat: '인연', text: '마음이 통하는 사람과 따뜻한 저녁을 함께하길.', x: 42, y: 8 },
-    { cat: '평온', text: '마음이 흔들리는 날에도 제자리로 돌아올 수 있게.', x: 14, y: 31 },
-    { cat: '새 시작', text: '시작한 일 하나, 끝까지 이어지게 해 주세요.', x: 78, y: 27 }
+    { cat: '건강', text: '올 한 해, 가족 모두 병 없이 지내게 해 주세요.', x: 4, y: 14 },
+    { cat: '재물', text: '하는 일마다 물길이 트여, 손에 쥐는 것이 넉넉하길.', x: 23, y: 6 },
+    { cat: '인연', text: '마음이 통하는 사람과 따뜻한 저녁을 함께하길.', x: 45, y: 11 },
+    { cat: '평온', text: '마음이 흔들리는 날에도 제자리로 돌아올 수 있게.', x: 64, y: 5 },
+    { cat: '새 시작', text: '시작한 일 하나, 끝까지 이어지게 해 주세요.', x: 80, y: 13 }
   ];
 
   var field = document.getElementById('lanternField');
@@ -1288,8 +1310,8 @@
     var item = {
       cat: cat,
       text: text,
-      x: Math.round(8 + Math.random() * 76),
-      y: Math.round(6 + Math.random() * 30)
+      x: Math.round(5 + Math.random() * 76),
+      y: Math.round(3 + Math.random() * 12)
     };
     myWishes.push(item);
     saveWishes();
