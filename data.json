@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-01T10:35:00+09:00",
-  "updatedLabel": "12월 1일 10:35 점검 기준",
-  "nextCheck": "다음 자동 점검 12월 1일 14:00",
+  "updatedAt": "2026-12-01T14:15:00+09:00",
+  "updatedLabel": "12월 1일 14:15 점검 기준",
+  "nextCheck": "다음 자동 점검 12월 1일 20:30",
   "headline": {
     "title": "5채널 정상 운영 중",
-    "sub": "스레드 팔로워 15명 · 사주 요청 댓글 1건 답장 대기",
+    "sub": "스레드 팔로워 15명 · 새 주문·문의 0건",
     "tone": "ok"
   },
   "chips": [
     { "label": "자동 점검", "value": "09:30 · 14:00 · 20:30", "tone": "ok" },
-    { "label": "확인 대기", "value": "3건", "tone": "wait" }
+    { "label": "확인 대기", "value": "2건", "tone": "wait" }
   ],
   "channels": [
     {
@@ -20,12 +20,12 @@
       "status": "집행 중",
       "tone": "live",
       "metrics": [
-        { "label": "하루 예산", "value": "10,000원" },
+        { "label": "하루 예산", "value": "7,500원" },
         { "label": "소재", "value": "5종", "sub": "모두 광고중" },
-        { "label": "노출 · 클릭", "value": "5 · 0", "sub": "11-30 20:41" },
-        { "label": "무상캐시", "value": "23,000원" }
+        { "label": "노출 · 클릭", "value": "396 · 1", "sub": "최근 7일" },
+        { "label": "광고캐시", "value": "22,294원" }
       ],
-      "note": "11-30 16:20 시작 · 12-02 16:30 2일차 결산 예정",
+      "note": "11-30 16:20 시작 · 지출 706원 · 12-02 16:30 2일차 결산 예정",
       "url": "https://business.daangn.com"
     },
     {
@@ -37,11 +37,11 @@
       "tone": "ok",
       "metrics": [
         { "label": "미답변 댓글", "value": "0" },
-        { "label": "새 포크 영상", "value": "233회", "sub": "+22" },
-        { "label": "30곡 모음", "value": "46회", "sub": "+6" },
-        { "label": "어른의 하루", "value": "60회", "sub": "댓글 11" }
+        { "label": "포크 15곡", "value": "236회", "sub": "+3" },
+        { "label": "발라드 6곡", "value": "128회", "sub": "+3" },
+        { "label": "어른의 하루", "value": "67회", "sub": "댓글 13" }
       ],
-      "note": "구독자 25 · 시청자 댓글 6건 모두 답변 완료",
+      "note": "구독자 25 · 오늘 새 시청자 댓글 0 · 모두 답변 상태",
       "url": "https://www.youtube.com/@playtunekorea"
     },
     {
@@ -52,12 +52,12 @@
       "status": "정상",
       "tone": "ok",
       "metrics": [
-        { "label": "팔로워", "value": "15", "sub": "목표 100 · +1" },
-        { "label": "30일 조회", "value": "6,802", "sub": "+251" },
-        { "label": "조회한 사람", "value": "5,199", "sub": "+225" },
-        { "label": "반응", "value": "56", "sub": "+4" }
+        { "label": "팔로워", "value": "15", "sub": "목표 100" },
+        { "label": "30일 조회", "value": "6,835", "sub": "+33" },
+        { "label": "조회한 사람", "value": "5,237", "sub": "+38" },
+        { "label": "반응", "value": "59", "sub": "+3" }
       ],
-      "note": "07:23 참여형 글 고정 · 사주 요청 댓글 1건 답장 초안 대기",
+      "note": "07:23 참여형 글 고정 · 사주 요청 답변 완료 · 새 DM 0",
       "url": "https://www.threads.com/@kumsedang"
     },
     {
@@ -73,7 +73,7 @@
         { "label": "판매 상품", "value": "3종", "sub": "9,900~29,800원" },
         { "label": "3주차 1단계", "value": "승인 대기" }
       ],
-      "note": "12-01 09:40 새 주문 0 확인 · 카라반 강사 승인 대기",
+      "note": "12-01 14:15 새 주문 0 확인 · 카라반 강사 승인 대기",
       "url": "https://kumsedang.sajulab.kr/newyear2027"
     },
     {
@@ -84,7 +84,7 @@
       "status": "정상",
       "tone": "ok",
       "metrics": [
-        { "label": "카페 멤버", "value": "14", "sub": "+1" },
+        { "label": "카페 멤버", "value": "14" },
         { "label": "카페 글", "value": "44" },
         { "label": "블로그 글 · 이웃", "value": "17 · 10" },
         { "label": "오늘 방문", "value": "5" }
@@ -97,7 +97,7 @@
   "upcoming": [
     {
       "date": "2026-12-01",
-      "time": "14:00 · 20:30",
+      "time": "20:30",
       "title": "5채널 통합 점검",
       "tag": "매일",
       "tone": "ok"
