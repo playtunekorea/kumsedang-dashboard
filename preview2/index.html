@@ -134,7 +134,10 @@
   @media(min-width:820px){
     :root{--read:720px}
     .comic{padding-top:40px}
-    .narr{font-size:22px}
+    .comic .panel{max-width:520px;margin-left:auto;margin-right:auto}
+    .comic .narr{max-width:520px;margin-left:auto;margin-right:auto}
+    .comic .cta,.comic .sub{max-width:520px;margin-left:auto;margin-right:auto}
+    .narr{font-size:calc(var(--body)*1.18)}
   }
 </style>
 </head>
@@ -235,7 +238,7 @@
         </div>
 
         <div class="bars">
-          <div class="bar"><span>木</span><div class="track"><div class="fill" style="width:4%"></div></div><span>0%</span></div>
+          <div class="bar"><span>木</span><div class="track"><div class="fill" style="width:0%"></div></div><span>0%</span></div>
           <div class="bar"><span>火</span><div class="track"><div class="fill" style="width:44%"></div></div><span>44%</span></div>
           <div class="bar"><span>土</span><div class="track"><div class="fill" style="width:22%"></div></div><span>22%</span></div>
           <div class="bar"><span>金</span><div class="track"><div class="fill" style="width:34%"></div></div><span>34%</span></div>
@@ -406,10 +409,10 @@
 
   // 결과 보기
   document.getElementById('seeBtn').onclick = () => {
-    const nm = (document.getElementById('nm').value || '손님').trim();
+    const nm = (document.getElementById('nm').value || '').trim();
     const bd = document.getElementById('bd').value || '1990-05-15';
     const [y,m,d] = bd.split('-');
-    document.getElementById('rName').textContent = nm + '님의 사주';
+    document.getElementById('rName').textContent = nm ? nm + '님의 사주' : '손님의 사주';
     document.getElementById('rDate').textContent = `${y}년 ${+m}월 ${+d}일 · ${timeUnknown ? '시간 모름' : document.getElementById('tm').value}`;
     const r = document.getElementById('result');
     r.classList.add('show');
