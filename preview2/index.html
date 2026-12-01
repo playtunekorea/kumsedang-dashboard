@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070b16">
+<meta name="description" content="금세당 · 달빛 정원 2.0 화면 시안 — 사주 상품과 무료 미리보기, 웹툰 컷, 모바일 가독성 규격 데모.">
+<title>금세당 · 달빛 정원 2.0 (화면 시안)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night0:#05080f; --night1:#0a1120; --night2:#101b31;
+    --moon:#f7eed7; --gold:#d8b667; --gold-lt:#f0d79a; --gold-dk:#9c7d3c;
+    --lantern:#ffb06a;
+    --ink:#ece5d5; --muted:#a8b0c2; --line:rgba(216,182,103,.22);
+    --paper:#f5eddc; --paper-ink:#241e16;
+    --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    --body:18px;
+    --read:640px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--night0);scroll-behavior:smooth}
+  body{
+    margin:0;font-family:var(--sans);color:var(--ink);background:var(--night0);
+    font-size:var(--body);line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  img{display:block;max-width:100%}
+  button{font:inherit;color:inherit;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--read);margin:0 auto;padding:0 20px}
+  .progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold-dk),var(--gold-lt));width:0;z-index:50}
+  .topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);background:rgba(5,8,15,.72);border-bottom:1px solid rgba(216,182,103,.14)}
+  .topbar .row{max-width:var(--read);margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px}
+  .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#1a2440,#0a1120);border:1px solid rgba(216,182,103,.4);color:var(--gold-lt);font-family:var(--serif);font-size:17px}
+  .brand{font-family:var(--serif);letter-spacing:.14em;font-size:15px;color:var(--moon)}
+  .tag{margin-left:auto;font-size:11px;letter-spacing:.06em;color:var(--gold);border:1px solid var(--line);padding:4px 8px;border-radius:99px}
+  .sizebtns{display:flex;gap:4px}
+  .sizebtns button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px}
+
+  /* ── 웹툰 ── */
+  .comic{padding:26px 0 0}
+  .panel{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(216,182,103,.16);background:#0a1120}
+  .panel img{width:100%;aspect-ratio:4/5;object-fit:cover}
+  .panel .num{position:absolute;top:12px;left:12px;font-size:11px;letter-spacing:.18em;color:#0b0f18;background:var(--gold-lt);padding:3px 7px;border-radius:4px}
+  .narr{margin:14px 4px 0;font-family:var(--serif);font-size:calc(var(--body)*1.12);line-height:1.7;color:var(--moon);letter-spacing:-.01em}
+  .narr b{color:var(--gold-lt);font-weight:400}
+  .after{height:18px}
+  .cta{display:block;width:100%;margin:22px 0 6px;padding:18px 16px;border:0;border-radius:14px;
+    background:linear-gradient(160deg,#f3dda4,#d8b667 55%,#b9934c);color:#20180a;font-weight:600;font-size:17px;letter-spacing:.02em;
+    box-shadow:0 10px 30px rgba(216,182,103,.18)}
+  .cta:active{transform:translateY(1px)}
+  .sub{text-align:center;color:var(--muted);font-size:14px;margin:10px 0 0}
+
+  section{padding:44px 0;scroll-margin-top:64px}
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--gold);margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:400;font-size:calc(var(--body)*1.44);line-height:1.45;margin:0 0 14px;color:var(--moon);letter-spacing:-.01em}
+  h3{font-size:calc(var(--body)*1.11);line-height:1.5;margin:0 0 8px;color:var(--moon);font-weight:600}
+  p{margin:0 0 14px}
+  .muted{color:var(--muted)}
+  .hr{height:1px;background:linear-gradient(90deg,transparent,rgba(216,182,103,.35),transparent);margin:0}
+
+  /* ── 찻집 처방 ── */
+  .tea{border:1px solid var(--line);border-radius:18px;padding:22px;background:radial-gradient(120% 100% at 50% 0%,rgba(216,182,103,.10),transparent 60%),var(--night1)}
+  .tea .quote{font-family:var(--serif);font-size:calc(var(--body)*1.17);line-height:1.8;color:var(--moon);margin:12px 0 6px;min-height:76px}
+  .tea .who{font-size:13px;color:var(--muted)}
+  .ghost{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--gold-lt);font-size:16px}
+
+  /* ── 카드 ── */
+  .cards{display:grid;gap:16px}
+  .card{border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--night1)}
+  .card .k{font-size:12px;letter-spacing:.18em;color:var(--gold);margin-bottom:8px}
+  .card .p{font-family:var(--serif);font-size:calc(var(--body)*1.33);color:var(--moon);margin:10px 0 4px}
+  .card .p span{font-size:13px;color:var(--muted);font-family:var(--sans);margin-left:6px}
+  .card ul{margin:12px 0 18px;padding-left:18px;color:var(--muted);font-size:15px;line-height:1.8}
+  .card .go{display:block;text-align:center;padding:15px;border-radius:12px;border:1px solid rgba(216,182,103,.45);color:var(--gold-lt);font-size:16px}
+
+  /* ── 폼/결과 ── */
+  .form{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--night1)}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
+  .field input,.field select{width:100%;padding:15px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0b1322;color:var(--moon);font-size:17px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg button{padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0b1322;color:var(--muted)}
+  .seg button.on{border-color:var(--gold);color:#20180a;background:var(--gold-lt);font-weight:600}
+
+  .result{display:none;margin-top:26px}
+  .result.show{display:block;animation:fade .5s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .paper{background:var(--paper);color:var(--paper-ink);border-radius:16px;padding:22px 20px}
+  .paper h4{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 4px;color:#1b1710}
+  .paper .date{font-size:13px;color:#6b5f4a;margin-bottom:16px}
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .pillar{border:1px solid #e0cfae;border-radius:10px;padding:10px 4px;background:#fbf6ea}
+  .pillar .lbl{font-size:11px;color:#8a7a5c;letter-spacing:.1em}
+  .pillar .gz{font-family:var(--serif);font-size:24px;line-height:1.35;color:#1b1710}
+  .pillar .sg{font-size:11px;color:#6b5f4a}
+  .bars{margin-top:16px}
+  .bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:#4a4133}
+  .bar .track{height:10px;border-radius:99px;background:#e6d9bd;overflow:hidden}
+  .bar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#b9934c,#8c6f38)}
+  .lock{margin-top:18px;border:1px dashed #b9934c;border-radius:14px;padding:20px;text-align:center;background:rgba(216,182,103,.10)}
+  .lock .t{font-family:var(--serif);font-size:18px;color:#3a2f1d;margin-bottom:6px}
+  .lock .d{font-size:14px;color:#6b5f4a;line-height:1.7;margin-bottom:14px}
+  .lock button{padding:14px 18px;border-radius:12px;border:0;background:#241e16;color:#f5eddc;font-size:16px}
+
+  /* ── 가독성 데모 ── */
+  .readbox{background:var(--paper);color:var(--paper-ink);border-radius:16px;padding:24px 20px}
+  .readbox .ch{font-size:12px;letter-spacing:.2em;color:#8a7a5c;margin-bottom:8px}
+  .readbox h4{font-family:var(--serif);font-size:calc(var(--body)*1.22);margin:0 0 12px;color:#1b1710;font-weight:600}
+  .readbox p{font-size:1em;line-height:1.75;margin:0 0 12px;color:#2c2519}
+  .readbox .note{border-top:1px solid #e0cfae;margin-top:14px;padding-top:12px;font-size:13px;color:#7a6c53}
+
+  .review{border-left:2px solid var(--gold-dk);padding-left:14px;margin:0 0 18px}
+  .review p{font-size:16px;line-height:1.75;margin:0 0 6px;color:var(--ink)}
+  .review .m{font-size:13px;color:var(--muted)}
+
+  .sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(5,8,15,0),rgba(5,8,15,.94) 40%);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s}
+  .sticky-cta.on{opacity:1;pointer-events:auto;transform:none}
+  .sticky-cta .inner{max-width:var(--read);margin:0 auto;display:flex;gap:10px;align-items:center}
+  .sticky-cta .price{font-size:14px;color:var(--muted);line-height:1.3}
+  .sticky-cta .price b{display:block;font-size:17px;color:var(--moon)}
+  .sticky-cta .buy{flex:1;padding:16px;border:0;border-radius:12px;background:linear-gradient(160deg,#f3dda4,#d8b667 55%,#b9934c);color:#20180a;font-weight:600;font-size:16px}
+  body{padding-bottom:84px}
+
+  footer{border-top:1px solid rgba(255,255,255,.07);padding:28px 0 40px;color:var(--muted);font-size:13px;line-height:1.9}
+  .demo-note{margin:18px 0 0;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--muted);background:rgba(216,182,103,.05)}
+  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(10px);opacity:0;background:#f5eddc;color:#241e16;padding:12px 18px;border-radius:99px;font-size:14px;z-index:60;transition:.25s;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(min-width:820px){
+    :root{--read:720px}
+    .comic{padding-top:40px}
+    .narr{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <div class="row">
+    <div class="logo">今</div>
+    <div class="brand">금세당 · 달빛 정원</div>
+    <div class="tag">화면 시안 2.0</div>
+    <div class="sizebtns" aria-label="글자 크기">
+      <button id="fontDown" aria-label="글자 작게">A−</button>
+      <button id="fontUp" aria-label="글자 크게">A+</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 웹툰 입구 -->
+  <div class="comic wrap">
+    <div class="panel"><span class="num">01</span><img src="img/cut1.jpg" alt="늦은 밤 사무실, 혼자 남은 사람"></div>
+    <p class="narr">밤 11시.<br>오늘도 <b>답이 안 보이는</b> 하루였습니다.</p>
+    <div class="after"></div>
+
+    <div class="panel"><span class="num">02</span><img src="img/cut2.jpg" alt="불 끈 방에서 핸드폰을 보는 사람"></div>
+    <p class="narr">불 끈 방에서,<br>링크 하나를 눌렀습니다.</p>
+    <div class="after"></div>
+
+    <div class="panel"><span class="num">03</span><img src="img/cut3.jpg" alt="문이 열리자 등불이 떠 있는 달빛 정원"></div>
+    <p class="narr">문이 열리자,<br><b>등불이 천 개쯤</b> 떠 있었습니다.</p>
+    <div class="after"></div>
+
+    <div class="panel"><span class="num">04</span><img src="img/cut4.jpg" alt="등불 아래 안내자"></div>
+    <p class="narr">안내자가 말했습니다.<br>“한 가지만 여쭤도 될까요.<br><b>요즘, 어떤 밤을</b> 보내고 계세요?”</p>
+
+    <button class="cta" id="heroCta">오늘의 한 줄 받아보기</button>
+    <p class="sub">무료 · 30초면 충분합니다</p>
+  </div>
+
+  <!-- 2. 오늘의 한 줄 -->
+  <section class="wrap" id="tea">
+    <p class="eyebrow">달빛 찻집</p>
+    <h2>오늘, 당신에게<br>한 줄만 건네볼게요</h2>
+    <p class="muted">사주를 몰라도 괜찮습니다. 오늘 하루에 맞는 말 한 줄이면 충분하니까요.</p>
+    <div class="tea">
+      <div class="quote" id="teaQuote">오늘은 밀지 말고, 한 걸음 물러서 보는 날입니다. 답은 조금 늦게 옵니다.</div>
+      <div class="who" id="teaWho">달빛 찻집 · 오늘의 한 잔</div>
+      <button class="ghost" id="drawBtn">☾ 한 잔 더 우려 보기</button>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- 3. 무료 미리보기 -->
+  <section class="wrap" id="preview">
+    <p class="eyebrow">무료 미리보기</p>
+    <h2>내 사주가<br>어떻게 생겼는지부터</h2>
+    <p class="muted">이름과 생년월일만 있으면 됩니다. 결제 전에 명식표와 오행, 대운표까지 보여 드립니다.</p>
+
+    <div class="form">
+      <div class="field">
+        <label for="nm">이름 (또는 부르고 싶은 이름)</label>
+        <input id="nm" placeholder="예) 테디" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="bd">생년월일</label>
+        <input id="bd" type="date" value="1990-05-15">
+      </div>
+      <div class="field">
+        <label>태어난 시간</label>
+        <div class="row2">
+          <input id="tm" type="time" value="07:05">
+          <button class="go" id="noTime" type="button" style="padding:15px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0b1322;color:var(--muted)">시간 모름</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>성별</label>
+        <div class="seg" id="sex">
+          <button type="button" data-v="남">남성</button>
+          <button type="button" data-v="여" class="on">여성</button>
+        </div>
+      </div>
+      <button class="cta" id="seeBtn" style="margin:6px 0 0">무료로 명식 보기</button>
+      <p class="sub">입력한 정보는 이 화면에서만 쓰입니다.</p>
+    </div>
+
+    <!-- 결과(샘플) -->
+    <div class="result" id="result">
+      <div class="paper">
+        <h4 id="rName">테디님의 사주</h4>
+        <div class="date" id="rDate">1990년 5월 15일 · 시간 모름</div>
+        <div class="pillars">
+          <div class="pillar"><div class="lbl">時</div><div class="gz">癸<br>未</div><div class="sg">정관 · 목욕</div></div>
+          <div class="pillar"><div class="lbl">日</div><div class="gz">庚<br>辰</div><div class="sg">일간 · 편인</div></div>
+          <div class="pillar"><div class="lbl">月</div><div class="gz">辛<br>巳</div><div class="sg">겁재 · 장생</div></div>
+          <div class="pillar"><div class="lbl">年</div><div class="gz">庚<br>午</div><div class="sg">비견 · 양</div></div>
+        </div>
+
+        <div class="bars">
+          <div class="bar"><span>木</span><div class="track"><div class="fill" style="width:4%"></div></div><span>0%</span></div>
+          <div class="bar"><span>火</span><div class="track"><div class="fill" style="width:44%"></div></div><span>44%</span></div>
+          <div class="bar"><span>土</span><div class="track"><div class="fill" style="width:22%"></div></div><span>22%</span></div>
+          <div class="bar"><span>金</span><div class="track"><div class="fill" style="width:34%"></div></div><span>34%</span></div>
+          <div class="bar"><span>水</span><div class="track"><div class="fill" style="width:0%"></div></div><span>0%</span></div>
+        </div>
+        <p style="font-size:14px;color:#6b5f4a;margin:12px 0 0">일간 ‘경(庚)’ · 중화한 사주 · 용신 수(水)</p>
+
+        <div class="lock">
+          <div class="t">여기서부터는 복채가 필요합니다</div>
+          <div class="d">사주에는 이런 내용이 더 있습니다.<br>애정운 · 재물의 시기 · 찾아올 위기 14가지 · 올해의 달력</div>
+          <button id="lockBtn">전체 풀이 받아보기</button>
+        </div>
+      </div>
+      <p class="sub">※ 이 화면은 시안입니다. 지금은 샘플 값이 보입니다.</p>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- 4. 상품 -->
+  <section class="wrap" id="shop">
+    <p class="eyebrow">달빛 상점</p>
+    <h2>필요한 만큼만<br>골라 보세요</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="k">처음이라면</div>
+        <h3>기본 사주분석</h3>
+        <div class="p">9,900원 <span>1회</span></div>
+        <ul><li>타고난 성격과 기질</li><li>재물·일·사랑의 큰 흐름</li><li>웹 결과지 12장</li></ul>
+        <a class="go" href="#detail">자세히 보기</a>
+      </div>
+      <div class="card" style="border-color:rgba(216,182,103,.55);background:radial-gradient(90% 60% at 50% 0%,rgba(216,182,103,.12),transparent 60%),var(--night1)">
+        <div class="k">12월의 주인공</div>
+        <h3>2027 신년운세</h3>
+        <div class="p">19,800원 <span>정가 29,800원</span></div>
+        <ul><li>2027년 12개월 달마다</li><li>돈이 들어오는 달, 미룰 달</li><li>올해의 한 수 (할 것·말 것)</li></ul>
+        <a class="go" href="#detail">자세히 보기</a>
+      </div>
+      <div class="card">
+        <div class="k">깊게 보려면</div>
+        <h3>고급 종합분석</h3>
+        <div class="p">29,800원 <span>정가 39,800원</span></div>
+        <ul><li>기본분석 전부</li><li>대운·세운 10년</li><li>웹툰 결과지 24장</li></ul>
+        <a class="go" href="#detail">자세히 보기</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- 5. 상품 상세 -->
+  <section class="wrap" id="detail">
+    <p class="eyebrow">2027 신년운세</p>
+    <h2>1월에 세운 계획,<br>지금 몇 개 남았나요</h2>
+    <p>의지가 약해서가 아닙니다. 힘이 남는 달에 쉬고, 기운이 꺾인 달에 승부를 걸었을 뿐입니다.</p>
+    <p>어느 달이 어떤 달인지 몰랐으니까요.</p>
+
+    <div class="panel" style="margin:20px 0"><span class="num">미리보기</span><img src="img/cut5.jpg" alt="명식이 별자리처럼 펼쳐지는 컷"></div>
+
+    <h3 style="margin-top:26px">이렇게 나옵니다</h3>
+    <div class="readbox">
+      <div class="ch">3월 · 재물</div>
+      <h4>78점 — 만든 것이 돈이 되는 달</h4>
+      <p>이번 달은 오래 준비해 온 일이 돈으로 바뀌는 달입니다. 큰 결제를 새로 시작하기보다, 이미 만들어 둔 것을 마무리하고 값을 매기는 쪽이 좋습니다.</p>
+      <p>다만 5일과 17일 무렵에는 말이 앞서기 쉽습니다. 계약서에 적히지 않은 약속은 하지 않는 편이 안전합니다.</p>
+      <div class="note">본문 18px · 줄간격 1.75 · 한 문단 3문장 이내 — 실제 결과지에 적용되는 규격입니다.</div>
+    </div>
+
+    <h3 style="margin-top:30px">먼저 본 분들</h3>
+    <div class="review"><p>“달마다 뭘 해야 하는지가 한 줄씩 있어서, 그 달이 오면 실제로 움직이게 됩니다.”</p><div class="m">40대 여성 · 2026.11</div></div>
+    <div class="review"><p>“5만 원 주고 본 것보다 정리가 잘 되어 있어요. 읽는 데 한 시간 걸렸는데 안 아까웠습니다.”</p><div class="m">50대 남성 · 2026.11</div></div>
+    <div class="review"><p>“지난달부터 시작해서, 지난달 풀이가 맞는지부터 확인할 수 있는 게 좋았어요.”</p><div class="m">30대 여성 · 2026.10</div></div>
+
+    <div class="card" style="margin-top:8px">
+      <div class="k">가격</div>
+      <div class="p" style="margin:6px 0 2px">19,800원</div>
+      <p class="muted" style="font-size:15px;margin:0 0 4px">정가 29,800원 · 12월 31일까지</p>
+      <p class="muted" style="font-size:15px">하루 54원 · 웹 결과지 12장 · 1년 보관</p>
+    </div>
+
+    <div class="demo-note">
+      <b>이 화면은 시안입니다.</b><br>
+      실제로는 여기서 정보 입력 → 카드/카카오페이/네이버페이 결제 → 결과지 열람으로 이어집니다.
+      결제와 결과 발송은 상점(카페24 또는 사주랩)이 맡고, 이 화면은 입구와 안내 역할을 합니다.
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- 6. 가독성 안내 -->
+  <section class="wrap">
+    <p class="eyebrow">읽기 편하게</p>
+    <h2>작은 글씨로<br>지치지 않게</h2>
+    <p class="muted">오른쪽 위 A− A+ 로 본문 글자 크기를 바꿔 보세요. 결과지에도 같은 버튼이 있습니다.</p>
+    <div class="readbox" style="margin-top:16px">
+      <div class="ch">기준</div>
+      <h4>본문 18px · 줄간격 1.75</h4>
+      <p>한 문단은 세 문장을 넘기지 않습니다. 한 줄은 30~38자 안에서 끊습니다.</p>
+      <p>표는 모바일에서 카드로 바뀝니다. 가로로 밀어야 보이는 표는 넣지 않습니다.</p>
+      <div class="note">밤 배경에는 크림색 글자(#F5EDDC). 결과지 본문은 종이색 위 먹색으로 눈의 피로를 줄입니다.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div>금세당 · 달빛 정원 2.0 화면 시안</div>
+  <div>상호 금세당 · 대표 배테화 · 사업자등록번호 424-06-03694</div>
+  <div>서울특별시 동작구 상도로53길 8 · 010-2421-3084 · gdevil0618@gmail.com</div>
+  <div style="margin-top:10px;color:#6d778c">이 페이지는 결제 기능이 없는 디자인 시안입니다. 사주 결과는 샘플입니다.</div>
+</footer>
+
+<div class="sticky-cta">
+  <div class="inner">
+    <div class="price"><b>19,800원</b>2027 신년운세</div>
+    <button class="buy" id="buyBtn">신청하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // 진행 바
+  const prog = document.getElementById('progress');
+  const bar = document.querySelector('.sticky-cta');
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    prog.style.width = p + '%';
+    bar.classList.toggle('on', h.scrollTop > 520);
+  }, {passive:true});
+
+  // 글자 크기
+  let size = 18;
+  const setSize = v => { size = Math.min(22, Math.max(16, v)); document.documentElement.style.setProperty('--body', size + 'px'); };
+  document.getElementById('fontUp').onclick = () => setSize(size + 1);
+  document.getElementById('fontDown').onclick = () => setSize(size - 1);
+
+  // 찻집 처방
+  const lines = [
+    ['오늘은 밀지 말고, 한 걸음 물러서 보는 날입니다. 답은 조금 늦게 옵니다.','달빛 찻집 · 오늘의 한 잔'],
+    ['누군가에게 먼저 말을 걸면, 생각지 못한 곳에서 길이 열립니다.','달빛 찻집 · 오늘의 한 잔'],
+    ['돈보다 몸이 먼저입니다. 오늘은 일찍 눕는 쪽이 이깁니다.','달빛 찻집 · 오늘의 한 잔'],
+    ['미뤄 둔 연락 하나를 오늘 하면, 다음 달이 가벼워집니다.','달빛 찻집 · 오늘의 한 잔'],
+    ['결정은 내일로 미뤄도 됩니다. 오늘은 재료만 모아 두세요.','달빛 찻집 · 오늘의 한 잔']
+  ];
+  let li = 0;
+  document.getElementById('drawBtn').onclick = () => {
+    li = (li + 1) % lines.length;
+    document.getElementById('teaQuote').textContent = lines[li][0];
+    document.getElementById('teaWho').textContent = lines[li][1];
+  };
+  document.getElementById('heroCta').onclick = () => {
+    document.getElementById('tea').scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(() => document.getElementById('drawBtn').click(), 500);
+  };
+
+  // 시간 모름 / 성별
+  let timeUnknown = false;
+  document.getElementById('noTime').onclick = (e) => {
+    timeUnknown = !timeUnknown;
+    e.target.style.color = timeUnknown ? '#f0d79a' : 'var(--muted)';
+    e.target.style.borderColor = timeUnknown ? 'rgba(216,182,103,.6)' : 'rgba(255,255,255,.12)';
+  };
+  document.querySelectorAll('#sex button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#sex button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+
+  // 결과 보기
+  document.getElementById('seeBtn').onclick = () => {
+    const nm = (document.getElementById('nm').value || '손님').trim();
+    const bd = document.getElementById('bd').value || '1990-05-15';
+    const [y,m,d] = bd.split('-');
+    document.getElementById('rName').textContent = nm + '님의 사주';
+    document.getElementById('rDate').textContent = `${y}년 ${+m}월 ${+d}일 · ${timeUnknown ? '시간 모름' : document.getElementById('tm').value}`;
+    const r = document.getElementById('result');
+    r.classList.add('show');
+    r.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+
+  const toast = (msg) => {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200);
+  };
+  document.getElementById('lockBtn').onclick = () => toast('시안입니다 — 실제로는 결제 화면으로 이어집니다');
+  document.getElementById('buyBtn').onclick = () => toast('시안입니다 — 실제 결제는 상점에서 열립니다');
+</script>
+</body>
+</html>
