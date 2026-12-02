@@ -16,7 +16,7 @@
   var p = new URLSearchParams(location.search);
   var f = document.getElementById('m');
   if (p.get('h')) f.height = p.get('h');
-  f.src = f.src + '?v=' + (p.get('v') || Date.now());
+  f.src = f.src + '?v=' + (p.get('v') || Date.now()) + (p.get('hash') || location.hash || '');
 </script>
 </body>
 </html>
