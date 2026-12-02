@@ -6,17 +6,17 @@
 <meta name="robots" content="noindex, nofollow">
 <title>모바일 확인용</title>
 <style>
-  html,body{margin:0;padding:0;background:#05080f}
-  iframe{display:block;border:0;width:390px;height:844px}
+  html,body{margin:0;padding:0;background:#05080f;overflow-x:hidden}
+  iframe{display:block;border:0;width:390px;height:14000px}
 </style>
 </head>
 <body>
-<iframe id="m" src="https://playtunekorea.github.io/kumsedang-dashboard/landing/" width="390" height="844" scrolling="no" title="금세당 랜딩 모바일 확인"></iframe>
+<iframe id="m" src="https://playtunekorea.github.io/kumsedang-dashboard/landing/" width="390" height="14000" title="금세당 랜딩 모바일 확인"></iframe>
 <script>
   var p = new URLSearchParams(location.search);
   var f = document.getElementById('m');
   if (p.get('h')) f.height = p.get('h');
-  if (p.get('hash')) f.src = f.src + p.get('hash');
+  f.src = f.src + '?v=' + (p.get('v') || Date.now());
 </script>
 </body>
 </html>
