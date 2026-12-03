@@ -121,13 +121,13 @@
       "emoji": "🔮",
       "name": "사주랩",
       "handle": "kumsedang.sajulab.kr",
-      "status": "확인 불가",
-      "tone": "wait",
+      "status": "정상",
+      "tone": "ok",
       "metrics": [
         {
           "label": "신규 주문",
-          "value": "미확인",
-          "sub": "데이터 로딩 실패"
+          "value": "0",
+          "sub": "오늘 · 최근 2일 0"
         },
         {
           "label": "판매 상품",
@@ -143,7 +143,7 @@
           "value": "NEW 1건"
         }
       ],
-      "note": "세션 만료로 재로그인은 성공, 대시보드·주문관리가 '불러오는 중'에서 멈춰 주문 확인 못함 · 카라반 강사 승인 대기",
+      "note": "세션 만료로 재로그인 후 정상 · 오늘 0건·최근 2일 0건(대기·미발송·완료 모두 0) · 카라반 강사 승인 대기 · 공지 NEW 1건",
       "url": "https://kumsedang.sajulab.kr/newyear2027"
     },
     {
