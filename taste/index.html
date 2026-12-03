@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080f">
+<title>2027 정미년, 내 사주 등불 | 금세당 무료 맛보기</title>
+<meta name="description" content="태어난 날의 여덟 글자로 읽는 타고난 기운과 2027 정미년의 흐름. 금세당이 만세력으로 계산해 드리는 무료 사주 맛보기입니다.">
+<link rel="canonical" href="https://playtunekorea.github.io/kumsedang-dashboard/taste/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="금세당">
+<meta property="og:title" content="2027 정미년, 내 사주 등불 | 금세당">
+<meta property="og:description" content="1분이면 내 사주의 년·월·일·시주와 2027년의 등불 메시지를 확인할 수 있어요.">
+<meta property="og:url" content="https://playtunekorea.github.io/kumsedang-dashboard/taste/">
+<meta property="og:image" content="https://playtunekorea.github.io/kumsedang-dashboard/landing/img/og-newyear2027.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1120'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23f0d79a'/%3E%3Ccircle cx='19' cy='12' r='6' fill='%230a1120'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="taste.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<main class="page">
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="금세당 무료 맛보기 처음으로">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="19" r="12" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+        <path d="M23.5 8.6a11 11 0 1 0 8.2 15.9 12.6 12.6 0 0 1-8.2-15.9z" fill="currentColor" opacity=".9"/>
+        <circle cx="20" cy="33" r="1.6" fill="currentColor"/>
+      </svg>
+      <span class="brand-text"><b>금세당</b><em>今世堂</em></span>
+    </a>
+    <span class="tag">무료 맛보기</span>
+  </header>
+
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-sky" aria-hidden="true">
+      <div class="moon"></div>
+      <div class="haze"></div>
+      <div class="lantern l1"><span class="cord"></span><span class="body"></span></div>
+      <div class="lantern l2"><span class="cord"></span><span class="body"></span></div>
+      <div class="lantern l3"><span class="cord"></span><span class="body"></span></div>
+      <div class="stars"></div>
+      <svg class="garden" viewBox="0 0 390 150" preserveAspectRatio="none">
+        <path d="M0 150V108c28-10 46-26 68-30 24-4 38 8 58 6 22-2 30-16 52-18 26-2 34 14 58 14 24 0 38-12 58-8 26 6 38 20 56 26v52z" fill="#070d18"/>
+        <path d="M0 150v-22c34-8 52-22 78-24 26-2 44 10 66 10 24 0 34-12 58-12s34 12 56 12c26 0 42-10 66-4 22 6 34 14 66 20v20z" fill="#050a12"/>
+      </svg>
+    </div>
+
+    <p class="eyebrow">2027 정미년 · 丁未 · 붉은 양의 해</p>
+    <h1 id="heroTitle">내 사주의 <em>등불</em>을<br>먼저 밝혀 보세요</h1>
+    <p class="lede">태어난 날의 여덟 글자로 읽는 타고난 기운과,<br>2027년 나를 비추는 빛 한 줄.</p>
+    <p class="micro">만세력으로 직접 계산합니다 · 1분</p>
+  </section>
+
+  <section class="formcard" id="formSection" aria-labelledby="formTitle">
+    <h2 id="formTitle" class="card-title">생년월일을 알려 주세요</h2>
+    <form id="sajuForm" novalidate>
+      <div class="field">
+        <label for="name">이름 <span class="opt">선택</span></label>
+        <input id="name" name="name" type="text" inputmode="text" autocomplete="off" maxlength="12" placeholder="불러 드릴 이름">
+      </div>
+
+      <div class="field">
+        <span class="label">성별 <span class="opt">선택</span></span>
+        <div class="chips" role="group" aria-label="성별">
+          <button type="button" class="chip" data-gender="male" aria-pressed="false">남</button>
+          <button type="button" class="chip" data-gender="female" aria-pressed="false">여</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">생년월일</span>
+        <div class="birthrow">
+          <div class="selectwrap small">
+            <select id="year" aria-label="태어난 해" required></select>
+            <span class="chev" aria-hidden="true"></span>
+          </div>
+          <div class="selectwrap small">
+            <select id="month" aria-label="태어난 달" required></select>
+            <span class="chev" aria-hidden="true"></span>
+          </div>
+          <div class="selectwrap small">
+            <select id="day" aria-label="태어난 날" required></select>
+            <span class="chev" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">달력 기준</span>
+        <div class="seg" role="group" aria-label="달력 기준">
+          <button type="button" class="segbtn is-on" data-cal="solar" aria-pressed="true">양력</button>
+          <button type="button" class="segbtn" data-cal="lunar" aria-pressed="false">음력</button>
+        </div>
+        <p class="hint" id="calHint">음력을 고르면 한국천문연구원 기준으로 양력 날짜를 찾아 계산해요.</p>
+      </div>
+
+      <div class="field">
+        <label for="hour">태어난 시간</label>
+        <div class="selectwrap">
+          <select id="hour"></select>
+          <span class="chev" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <p class="formerror" id="formError" role="alert" hidden></p>
+
+      <button type="submit" class="primary" id="submitBtn">
+        <span>내 사주 등불 밝히기</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="privacy">입력한 내용은 서버로 보내지 않고, 이 화면 안에서만 계산해요.</p>
+    </form>
+  </section>
+
+  <section class="result" id="result" hidden aria-live="polite">
+    <div class="result-head">
+      <p class="eyebrow small">만세력으로 세운 사주 원국</p>
+      <h2 id="resultTitle">사주</h2>
+      <p class="dateinfo" id="dateInfo"></p>
+    </div>
+
+    <p class="lunarnote" id="lunarNote" hidden></p>
+
+    <div class="chart" id="chart" aria-label="사주 원국 표"></div>
+
+    <div class="elements" id="elements">
+      <h3 class="mini-title">오행의 균형</h3>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <article class="block">
+      <span class="num">①</span>
+      <h3>나의 타고난 기운</h3>
+      <p class="badgeline"><span class="badge" id="dayMasterBadge"></span><span class="badgetext" id="dayMasterTitle"></span></p>
+      <p class="essence" id="essence"></p>
+      <p class="body" id="dmText"></p>
+      <p class="body subtle" id="seasonText"></p>
+    </article>
+
+    <article class="block">
+      <span class="num">②</span>
+      <h3>2027 정미년과 내 사주의 만남</h3>
+      <p class="yearline" id="yearLine"></p>
+      <p class="body" id="y2027a"></p>
+      <p class="body" id="y2027b"></p>
+      <p class="body" id="y2027c"></p>
+    </article>
+
+    <article class="block">
+      <span class="num">③</span>
+      <h3>2027년 한 줄 등불 메시지</h3>
+      <blockquote class="lamp" id="lampMessage"></blockquote>
+      <p class="body subtle" id="lackingLine"></p>
+      <div class="lucky" id="lucky">
+        <div class="lucky-item">
+          <span class="lk-label">행운의 색</span>
+          <span class="lk-value"><i class="swatch" id="swatch"></i><span id="luckyColor"></span></span>
+        </div>
+        <div class="lucky-item">
+          <span class="lk-label">행운의 방향</span>
+          <span class="lk-value" id="luckyDir"></span>
+        </div>
+        <div class="lucky-item wide">
+          <span class="lk-label">올해의 조언</span>
+          <span class="lk-value" id="luckyAdvice"></span>
+        </div>
+      </div>
+    </article>
+
+    <section class="tarot" aria-labelledby="tarotTitle">
+      <h3 id="tarotTitle">연말 등불 타로 한 장</h3>
+      <p class="tarot-lede">마음이 가는 카드를 하나 눌러 뒤집어 보세요.</p>
+      <div class="cards" id="tarotCards"></div>
+      <div class="tarot-read" id="tarotRead" aria-live="polite">
+        <p class="tarot-empty" id="tarotEmpty">아직 뒤집지 않았어요. 세 장 중 한 장을 골라 보세요.</p>
+        <div class="tarot-body" id="tarotBody" hidden>
+          <p class="tarot-name" id="tarotName"></p>
+          <p class="tarot-text" id="tarotText"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <p class="eyebrow small">여기까지는 맛보기</p>
+      <h3>전체 12개월 흐름·재물·연애·직업 맞춤 리포트는 정식 사주풀이에서 받아보세요</h3>
+      <p class="cta-sub">태어난 여덟 글자를 끝까지 읽어, 2027년의 달마다 무엇을 조심하고 어디에 힘을 줄지 정리해 드립니다.</p>
+      <div class="cta-buttons">
+        <a class="primary link" href="https://playtunekorea.github.io/kumsedang-dashboard/landing/" target="_blank" rel="noopener">금세당 정식 안내 보기</a>
+        <a class="ghost link" href="https://litt.ly/kumsedang" target="_blank" rel="noopener">1:1 사주 신청하기</a>
+      </div>
+    </section>
+
+    <div class="result-actions">
+      <button type="button" class="ghost" id="shareBtn">친구에게 이 맛보기 보내기</button>
+      <button type="button" class="textbtn" id="againBtn">다시 해 보기</button>
+    </div>
+
+    <p class="disclaimer">
+      이 페이지의 결과는 입력한 생년월일로 만세력의 년·월·일·시주를 계산해 보여 드리는 참고용 콘텐츠입니다.
+      절기 시각은 태양 황경으로 계산하고, 음력은 한국천문연구원 기준 음력표(1900~2050)로 환산했습니다.
+      23시 이후 출생, 표준시가 달랐던 시기(1954~1961)에 태어나신 경우에는 정식 풀이에서 한 번 더 확인해 드립니다.
+    </p>
+  </section>
+
+  <footer class="foot">
+    <p class="foot-brand">금세당 <span>今世堂</span></p>
+    <p>현세의 길을 묻고, 내일의 답을 찾는 곳</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="saju.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
