@@ -322,6 +322,7 @@
   .chat-launch.on .ic-chat{transform:rotate(90deg) scale(.4);opacity:0}
   .chat-launch.on .ic-x{transform:none;opacity:1}
   body.bar-on .chat-launch{bottom:calc(86px + env(safe-area-inset-bottom))}
+  body.chat-open .chat-launch{bottom:calc(16px + env(safe-area-inset-bottom))}
   body.chat-open .buybar{opacity:0!important;pointer-events:none!important}
   .chat-panel{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:58;width:min(344px,calc(100vw - 24px));max-height:min(540px,calc(100dvh - 150px));display:flex;flex-direction:column;border-radius:18px;border:1px solid rgba(216,182,103,.3);background:linear-gradient(180deg,#0d1524,#070b14);box-shadow:0 26px 64px rgba(0,0,0,.6);opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transform-origin:100% 100%;pointer-events:none;transition:opacity .25s,transform .38s cubic-bezier(.3,1.2,.4,1),visibility 0s linear .3s}
   .chat-panel.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .25s,transform .38s cubic-bezier(.3,1.2,.4,1),visibility 0s linear 0s}
@@ -414,7 +415,8 @@
       <p class="eyebrow" data-s style="--d:160">2027 정미년 · 달빛 정원</p>
       <h1 class="hero-h" aria-label="답이 안 보이는 밤, 등불 하나가 길을 밝힙니다">
         <span class="ln"><span class="w"><span style="--d:300">답이</span></span> <span class="w"><span style="--d:370">안</span></span> <span class="w"><span style="--d:440">보이는</span></span> <span class="w"><span style="--d:510">밤,</span></span></span>
-        <span class="ln"><span class="w"><span style="--d:600"><em>등불</em></span></span> <span class="w"><span style="--d:670">하나</span></span><span class="w"><span style="--d:740">가</span></span> <span class="w"><span style="--d:810">길을</span></span> <span class="w"><span style="--d:880">밝힙니다</span></span></span>
+        <span class="ln"><span class="w"><span style="--d:600"><em>등불</em></span></span> <span class="w"><span style="--d:670">하나</span></span><span class="w"><span style="--d:740">가</span></span></span>
+        <span class="ln"><span class="w"><span style="--d:810">길을</span></span> <span class="w"><span style="--d:880">밝힙니다</span></span></span>
       </h1>
       <p class="hero-sub" data-s style="--d:1000">태어난 여덟 글자로 한 해의 흐름을 읽어, 이메일로 보내드립니다.</p>
       <div class="hero-cta" data-s style="--d:1100">
