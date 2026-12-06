@@ -184,6 +184,30 @@
   .refresh:active{transform:scale(.97)}
   .err{padding:18px;border-radius:14px;background:rgba(255,138,138,.08);
        border:1px solid rgba(255,138,138,.25);color:#ffb3b3;font-size:13px;text-align:center}
+
+  /* ---------- 알림음 ---------- */
+  .sfx{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .sfx button{
+    font:inherit;font-size:11.5px;font-weight:650;color:var(--muted);
+    background:var(--card);border:1px solid var(--line);
+    padding:7px 13px;border-radius:999px;letter-spacing:-.1px;
+  }
+  .sfx button:active{transform:scale(.97)}
+  .sfx button.on{
+    color:#1b1502;background:linear-gradient(150deg,#e6cd82,#c3a03f);
+    border-color:transparent;box-shadow:0 4px 14px rgba(217,185,92,.22);
+  }
+  .sfx .hint{font-size:10.5px;color:var(--muted2)}
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));
+    transform:translate(-50%,140%);max-width:min(92vw,520px);
+    padding:11px 15px;border-radius:14px;font-size:12.5px;font-weight:650;
+    color:var(--txt);background:rgba(29,33,48,.97);
+    border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.45);
+    opacity:0;transition:transform .28s ease,opacity .28s ease;pointer-events:none;z-index:50;
+    text-align:center;line-height:1.4;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
   @media (prefers-color-scheme:light){ /* 다크 고정 */ }
 </style>
 </head>
@@ -196,6 +220,12 @@
         <h1>금세당 · AI 비서실</h1>
         <p id="updated">불러오는 중…</p>
       </div>
+    </div>
+
+    <div class="sfx">
+      <button id="sfxToggle" type="button" aria-pressed="false">🔔 알림음 켜기</button>
+      <button id="sfxPreview" type="button">▶ 미리 듣기</button>
+      <span class="hint" id="sfxHint">한 번 누르면 소리가 열려요</span>
     </div>
 
     <div class="hero" id="hero" hidden>
@@ -217,6 +247,9 @@
   </footer>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="sfxAudio" src="assets/cha-ching.mp3" preload="auto" playsinline hidden></audio>
+
 <script>
 (function () {
   var app = document.getElementById('app');
@@ -226,6 +259,152 @@
     });
   };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+  /* ---------- 알림음(차칭) ---------- */
+  var SFX_SRC = 'assets/cha-ching.mp3';
+  var sfxBtn = document.getElementById('sfxToggle');
+  var sfxPreviewBtn = document.getElementById('sfxPreview');
+  var sfxHint = document.getElementById('sfxHint');
+  var sfxEl = document.getElementById('sfxAudio');
+  var toastEl = document.getElementById('toast');
+  var AC = null, sfxBuf = null, armed = false, pendingSfx = false, toastTimer = 0;
+
+  var soundOn = true;
+  try {
+    var savedOn = localStorage.getItem('kumsedang.sfx.on');
+    if (savedOn === '0' || savedOn === '1') soundOn = savedOn === '1';
+  } catch (e) {}
+
+  function armAudio() {
+    if (!armed) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        try { AC = AC || new Ctx(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+      }
+      armed = true;
+      updateSfxUI();
+      if (AC && !sfxBuf) {
+        fetch(SFX_SRC).then(function (r) { return r.arrayBuffer(); })
+          .then(function (a) { return AC.decodeAudioData(a); })
+          .then(function (b) { sfxBuf = b; })
+          .catch(function () {});
+      }
+    } else if (AC && AC.state === 'suspended') {
+      AC.resume();
+    }
+  }
+
+  function playSfx(force) {
+    if (!soundOn && !force) return;
+    if (!armed) armAudio();
+    if (AC && sfxBuf && AC.state === 'running') {
+      try {
+        var src = AC.createBufferSource(), gain = AC.createGain();
+        src.buffer = sfxBuf;
+        gain.gain.value = 0.85;
+        src.connect(gain);
+        gain.connect(AC.destination);
+        src.start(0);
+        return;
+      } catch (e) {}
+    }
+    if (sfxEl) {
+      try {
+        sfxEl.currentTime = 0;
+        var p = sfxEl.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  function updateSfxUI() {
+    sfxBtn.textContent = soundOn ? '🔔 알림음 켜짐' : '🔕 알림음 꺼짐';
+    sfxBtn.className = soundOn ? 'on' : '';
+    sfxBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    sfxHint.hidden = armed || !soundOn;
+  }
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 5000);
+  }
+
+  sfxBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem('kumsedang.sfx.on', soundOn ? '1' : '0'); } catch (e) {}
+    armAudio();
+    if (soundOn) { pendingSfx = false; playSfx(true); }
+    updateSfxUI();
+  });
+
+  sfxPreviewBtn.addEventListener('click', function () { armAudio(); playSfx(true); });
+
+  function firstGesture() {
+    armAudio();
+    if (pendingSfx) {
+      pendingSfx = false;
+      if (soundOn) playSfx(true);
+    }
+  }
+  document.addEventListener('pointerdown', firstGesture, { passive: true });
+  document.addEventListener('touchstart', firstGesture, { passive: true });
+  document.addEventListener('keydown', firstGesture);
+
+  /* 변경 감지: 사주랩 주문 수, 유튜브 미답변 댓글, 새 문의·메시지·후기 */
+  var COUNT_KEY = 'kumsedang.counts.v1';
+  var WATCH_METRIC = {
+    sajulab: ['신규 주문'],
+    youtube: ['미답변 댓글'],
+    threads: ['고정글 답글']
+  };
+
+  function firstNumber(v) {
+    var m = String(v == null ? '' : v).replace(/,/g, '').match(/-?\d+/);
+    return m ? parseInt(m[0], 10) : null;
+  }
+
+  function buildCounts(d) {
+    var out = {};
+    (d.channels || []).forEach(function (c) {
+      var watch = WATCH_METRIC[c.id] || [];
+      (c.metrics || []).forEach(function (m) {
+        if (watch.indexOf(m.label) < 0) return;
+        var n = firstNumber(m.value);
+        if (n !== null) out[c.id + '|' + m.label] = { label: c.name + ' ' + m.label, n: n };
+      });
+      ['chat', 'review'].forEach(function (f) {
+        var t = c[f];
+        if (!t) return;
+        var re = /(새 ?문의|새 ?메시지|새 ?후기|안 ?읽음|DM ?요청|메시지 ?요청)\s*[:：]?\s*(\d+)/g, mm;
+        while ((mm = re.exec(t)) !== null) {
+          var name = mm[1].replace(/\s+/g, ' ');
+          out[c.id + '|' + f + '|' + name] = { label: c.name + ' ' + name, n: parseInt(mm[2], 10) };
+        }
+      });
+    });
+    return out;
+  }
+
+  function detect(d) {
+    var cur = buildCounts(d);
+    var prev = null, hits = [];
+    try { prev = JSON.parse(localStorage.getItem(COUNT_KEY) || 'null'); } catch (e) { prev = null; }
+    if (prev && prev.data) {
+      Object.keys(cur).forEach(function (k) {
+        var p = prev.data[k];
+        if (typeof p === 'number' && cur[k].n > p) hits.push(cur[k].label + ' +' + (cur[k].n - p));
+      });
+    }
+    var store = {};
+    Object.keys(cur).forEach(function (k) { store[k] = cur[k].n; });
+    try { localStorage.setItem(COUNT_KEY, JSON.stringify({ at: Date.now(), data: store })); } catch (e) {}
+    if (!hits.length) return '';
+    if (soundOn) { if (armed) playSfx(); else pendingSfx = true; }
+    return '🔔 ' + hits.join(' · ');
+  }
 
   function todayKST() {
     var d = new Date();
@@ -322,17 +501,43 @@
       '<div class="links">' + links + '</div>';
   }
 
-  function load() {
+  var lastUpdated = null;
+
+  function load(opts) {
+    var silent = !!(opts && opts.silent);
     var url = 'data.json?t=' + Date.now();
     fetch(url, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(render)
+      .then(function (d) {
+        if (!silent || d.updatedAt !== lastUpdated) {
+          render(d);
+          lastUpdated = d.updatedAt;
+        }
+        var msg = detect(d);
+        if (msg) showToast(msg);
+      })
       .catch(function () {
-        app.innerHTML = '<div class="err">현황 데이터를 불러오지 못했어요.<br>잠시 뒤 새로고침해 주세요.</div>';
+        if (!silent) {
+          app.innerHTML = '<div class="err">현황 데이터를 불러오지 못했어요.<br>잠시 뒤 새로고침해 주세요.</div>';
+        }
       });
   }
 
-  document.getElementById('refresh').addEventListener('click', load);
+  document.getElementById('refresh').addEventListener('click', function () { load(); });
+
+  var lastFetch = Date.now();
+  setInterval(function () {
+    lastFetch = Date.now();
+    load({ silent: true });
+  }, 300000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - lastFetch > 60000) {
+      lastFetch = Date.now();
+      load({ silent: true });
+    }
+  });
+
+  updateSfxUI();
   load();
 })();
 </script>
