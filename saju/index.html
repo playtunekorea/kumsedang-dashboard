@@ -67,6 +67,9 @@
     var t = Number(todayVal);
     var a = Number(totalVal);
     if(!isFinite(t) || !isFinite(a)) return;
+    var key = t + ':' + a;
+    if(badge.getAttribute('data-val') === key) return;
+    badge.setAttribute('data-val', key);
     badge.innerHTML = '<span class="ks-dot" aria-hidden="true"></span><span>오늘 <b>' + t.toLocaleString('ko-KR') + '</b><span class="ks-label-total"> · 누적 <b>' + a.toLocaleString('ko-KR') + '</b></span></span>';
     badge.style.display = 'inline-flex';
   }
