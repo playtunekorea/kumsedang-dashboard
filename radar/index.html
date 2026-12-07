@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#070b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="채널 레이더">
+<meta name="application-name" content="채널 레이더">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="@playtunekorea 4개 트랙 · 실측 50채널 경쟁 채널 레이더">
+<title>경쟁 채널 레이더</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#f2efe7; --bg2:#e9e4d9; --panel:#fffdf7; --panel2:#f8f4ea;
+  --ink:#16211d; --ink2:#3c4a44; --dim:#6b7a72; --line:#d8d2c4;
+  --acc:#0a7d5a; --acc2:#0a7d5a; --amber:#a86700; --rose:#b03a5b; --blue:#1d5fa8;
+  --t1:#0a7d5a; --t2:#1d5fa8; --t3:#a86700; --t4:#b03a5b;
+  --glow:rgba(10,125,90,.10); --grid:rgba(22,33,29,.07);
+  --sh:0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px rgba(43,38,25,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#070b10; --bg2:#04070a; --panel:#0d141b; --panel2:#111b23;
+    --ink:#dce8e2; --ink2:#b3c3bb; --dim:#7e928a; --line:#1e2b33;
+    --acc:#35e0a1; --acc2:#57f0b6; --amber:#ffc061; --rose:#ff8aa8; --blue:#7db2ff;
+    --t1:#35e0a1; --t2:#7db2ff; --t3:#ffc061; --t4:#ff8aa8;
+    --glow:rgba(53,224,161,.12); --grid:rgba(120,255,190,.07);
+    --sh:0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 500px at 50% -10%, var(--glow), transparent 70%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+  color:var(--ink); font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  font-size:15px; line-height:1.5; -webkit-text-size-adjust:100%;
+  min-height:100vh;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:28px 28px; opacity:.6;
+  mask-image:radial-gradient(circle at 50% 0%, #000, transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 0%, #000, transparent 78%);
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.wrap{position:relative;z-index:1;width:100%;max-width:760px;margin:0 auto;padding:0 16px}
+@media (min-width:700px){ .wrap{padding:0 24px} }
+@media (min-width:940px){ .wrap{max-width:900px} }
+
+/* header */
+header{padding:22px 0 10px}
+.brand{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.wordmark{font-family:'Black Han Sans',Pretendard,sans-serif;font-size:27px;line-height:1.15;letter-spacing:-.6px;margin:0}
+.wordmark small{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.18em;color:var(--acc);margin-bottom:6px;font-weight:400}
+.live{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);white-space:nowrap;padding-top:4px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,224,161,.5)}70%{box-shadow:0 0 0 7px rgba(53,224,161,0)}100%{box-shadow:0 0 0 0 rgba(53,224,161,0)}}
+.sub{color:var(--dim);font-size:12.5px;margin:8px 0 0}
+
+/* tabs */
+nav{position:sticky;top:0;z-index:20;margin-top:14px;padding:8px 0 0;background:var(--bg);
+  box-shadow:0 10px 14px -16px rgba(0,0,0,.45)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;appearance:none;border:0;background:transparent;color:var(--dim);
+  font-family:Pretendard,sans-serif;font-size:14px;font-weight:600;padding:10px 12px 12px;cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab .n{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);margin-left:4px}
+
+section{display:none;padding:16px 0 8px;animation:fade .22s ease}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.card.pad{padding:16px}
+.sec-title{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px}
+.sec-title h2{font-size:14px;margin:0;letter-spacing:.02em}
+.sec-title .k{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--acc);letter-spacing:.12em}
+.sec-title .rule{flex:1;height:1px;background:var(--line)}
+
+/* radar */
+.radar-card{padding:14px 14px 10px;position:relative;overflow:hidden}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.radar-head .t{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim);letter-spacing:.1em}
+.radar-wrap{position:relative;width:100%;max-width:340px;margin:2px auto 0;aspect-ratio:1/1}
+@media (min-width:700px){ .radar-wrap{max-width:430px} }
+svg.radar{display:block;width:100%;height:100%;overflow:visible}
+.ring{fill:none;stroke:var(--line);stroke-width:.5}
+.ring.dash{stroke-dasharray:1.5 3;opacity:.8}
+.spoke{stroke:var(--line);stroke-width:.4}
+.blip{cursor:pointer;transition:r .15s ease, opacity .15s ease}
+.blip:hover{r:5}
+.blip-label{font-family:'JetBrains Mono',monospace;font-size:4.4px;fill:var(--dim);letter-spacing:.02em}
+.tick{font-family:'JetBrains Mono',monospace;font-size:4.6px;fill:var(--dim);opacity:.8;letter-spacing:.04em}
+.sweep{transform-origin:100px 100px;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin:8px 0 2px}
+.lg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);background:none;border:0;cursor:pointer;padding:2px 0}
+.lg i{width:7px;height:7px;border-radius:50%;display:block}
+.hint{text-align:center;color:var(--dim);font-size:11px;margin:6px 0 0}
+
+/* stats */
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:520px){ .nums{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.num{padding:12px 12px 10px;min-width:0}
+.num b{display:block;font-family:'JetBrains Mono',monospace;font-size:23px;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
+.num b i{font-style:normal;font-size:12px;color:var(--dim);margin-left:1px}
+.num span{display:block;font-size:11px;color:var(--dim);margin-top:4px}
+
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--panel2)}
+.bar div{height:100%;position:relative;min-width:0;transition:flex-grow .4s ease}
+.bar div span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap}
+.mix-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:var(--ink2)}
+.mix-legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:1px}
+
+.kwgroup{margin-top:12px}
+.kwgroup .gl{font-size:11px;color:var(--dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink2);
+  border-radius:999px;padding:5px 10px;font-size:12px;font-family:Pretendard,sans-serif;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#04120c;font-weight:700}
+.chip .c{font-family:'JetBrains Mono',monospace;font-size:9.5px;opacity:.7}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:10.5px;color:var(--dim);background:var(--panel2)}
+
+table.tt{width:100%;border-collapse:collapse;font-size:12px}
+table.tt th,table.tt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.tt th:first-child,table.tt td:first-child{text-align:left;white-space:normal}
+table.tt th{font-weight:500;color:var(--dim);font-size:10.5px;font-family:'JetBrains Mono',monospace;letter-spacing:.02em}
+table.tt td{font-family:'JetBrains Mono',monospace;color:var(--ink2)}
+table.tt td:first-child{font-family:Pretendard,sans-serif;color:var(--ink);font-size:12.5px}
+
+.find{display:grid;gap:8px}
+@media (min-width:700px){ .find{grid-template-columns:1fr 1fr} }
+.find .f{padding:14px;display:flex;gap:11px;align-items:flex-start}
+.find .f .idx{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--acc);border:1px solid var(--acc);
+  border-radius:5px;padding:2px 5px;line-height:1.4;margin-top:1px;flex:0 0 auto}
+.find .f b{display:block;font-size:13.5px;margin-bottom:3px}
+.find .f p{margin:0;font-size:12.5px;color:var(--dim);line-height:1.55}
+
+/* formulas */
+.trackpick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin:0 0 12px}
+.trackpick::-webkit-scrollbar{display:none}
+.fx{padding:0;overflow:hidden;margin-bottom:10px}
+.fx-head{display:flex;gap:10px;align-items:center;padding:13px 14px;cursor:pointer;width:100%;
+  background:none;border:0;text-align:left;color:inherit;font:inherit}
+.fx-head .b{flex:1;min-width:0}
+.fx-head .name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.fx-head .why{color:var(--dim);font-size:12px;margin-top:3px;line-height:1.5}
+.fx-head .caret{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+.hdact{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.fx-body{display:none;padding:0 14px 14px}
+.fx.open .fx-body{display:block}
+.tpl{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:var(--panel2);border:1px dashed var(--line);
+  border-radius:8px;padding:9px 10px;color:var(--ink2);word-break:break-all;line-height:1.6}
+.ex{margin-top:8px;font-size:11.5px;color:var(--dim);line-height:1.6}
+.ex b{color:var(--ink2);font-weight:500}
+.slot{margin-top:11px}
+.slot .lb{font-size:11.5px;color:var(--dim);margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}
+.slot .lb em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--acc)}
+.slot input{width:100%;min-width:0;appearance:none;border:1px solid var(--line);background:var(--panel);
+  color:var(--ink);border-radius:9px;padding:9px 10px;font-size:13px;font-family:Pretendard,sans-serif}
+.slot input:focus{outline:none;border-color:var(--acc)}
+.slot .chips{margin-top:6px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:10px;padding:9px 13px;font-size:12.5px;font-family:Pretendard,sans-serif;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#04120c}
+.btn:active{transform:scale(.98)}
+.btn.sm{padding:6px 10px;font-size:11.5px;border-radius:8px}
+.preview{margin-top:12px;border:1px solid var(--acc);border-radius:12px;background:var(--panel2);padding:12px}
+.preview .pl{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--acc);letter-spacing:.14em;margin-bottom:6px}
+.preview .pt{font-size:16px;font-weight:700;line-height:1.42;word-break:keep-all;overflow-wrap:anywhere;
+  -webkit-user-select:text;user-select:text}
+.preview .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.preview .len{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim)}
+.preview .len.bad{color:var(--amber)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* channels */
+.tools{display:grid;gap:8px;margin-bottom:10px}
+.search{position:relative}
+.search input{width:100%;appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  border-radius:11px;padding:11px 12px 11px 34px;font-size:13.5px;font-family:Pretendard,sans-serif}
+.search input:focus{outline:none;border-color:var(--acc)}
+.search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:13px}
+.rowtools{display:flex;gap:6px;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+.rowtools::-webkit-scrollbar{display:none}
+.rowtools>*{flex:0 0 auto}
+.sortrow{display:flex;gap:6px;align-items:center;min-width:0}
+.sortrow>*{flex:0 0 auto}
+select.sort{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink2);
+  border-radius:999px;padding:6px 24px 6px 11px;font-size:12px;font-family:Pretendard,sans-serif;
+  background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+  background-position:calc(100% - 12px) 52%,calc(100% - 8px) 52%;background-size:4px 4px,4px 4px;background-repeat:no-repeat;flex:0 0 auto}
+.count{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim);margin-left:auto;white-space:nowrap;flex:0 0 auto}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:0 11px;padding:0;overflow:hidden;
+  cursor:pointer;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;color:inherit;font:inherit;box-shadow:var(--sh)}
+.item:active{transform:scale(.995)}
+.item .rail{grid-row:1/3;width:4px;background:var(--t1)}
+.item .body{padding:11px 0 11px 11px;min-width:0}
+.item .nm{font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px;min-width:0}
+.item .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .subs{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim);margin-top:2px}
+.item .one{font-size:12px;color:var(--dim);margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.item .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.item .right{padding:11px 11px 11px 0;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
+.star{appearance:none;border:0;background:none;font-size:15px;line-height:1;color:var(--line);cursor:pointer;padding:0}
+.star.on{color:var(--amber)}
+.notemark{font-size:9.5px;color:var(--acc);font-family:'JetBrains Mono',monospace}
+.empty{text-align:center;color:var(--dim);font-size:12.5px;padding:26px 10px}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(4,8,6,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  z-index:60;display:none;opacity:0;transition:opacity .2s}
+.sheet-bg.on{display:block;opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--panel);border-top:1px solid var(--line);
+  border-radius:20px 20px 0 0;max-height:92vh;display:none;flex-direction:column;
+  box-shadow:0 -18px 40px rgba(0,0,0,.35);transform:translateY(14px);transition:transform .22s ease}
+.sheet.on{display:flex;transform:none}
+.sheet-hd{padding:8px 16px 12px;border-bottom:1px solid var(--line);position:relative;flex:0 0 auto}
+.grab{width:38px;height:4px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet-hd .top{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.sheet-hd h3{margin:0;font-size:17px;line-height:1.3;flex:1;min-width:0;word-break:keep-all}
+.close{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink2);
+  width:30px;height:30px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto}
+.meta2{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:7px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim)}
+.sheet-bd{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.vid{display:block;text-decoration:none;color:inherit;padding:10px 0;border-bottom:1px solid var(--line)}
+.vid:last-of-type{border-bottom:0}
+.vid .vt{font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.vid .vm{display:flex;gap:8px;margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim)}
+.vid .vm .v{color:var(--acc)}
+.note{margin-top:14px}
+.note label{display:block;font-size:11px;color:var(--dim);margin-bottom:5px;font-family:'JetBrains Mono',monospace;letter-spacing:.06em}
+.note textarea{width:100%;min-height:66px;resize:vertical;border:1px solid var(--line);background:var(--panel2);
+  color:var(--ink);border-radius:10px;padding:9px 10px;font-size:13px;font-family:Pretendard,sans-serif;line-height:1.5}
+.note textarea:focus{outline:none;border-color:var(--acc)}
+.saved{font-size:10.5px;color:var(--acc);margin-top:5px;font-family:'JetBrains Mono',monospace;height:13px}
+.drafts{margin-top:6px}
+.draft{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.draft .dt{flex:1;min-width:0;font-size:12.5px;line-height:1.45;word-break:keep-all;-webkit-user-select:text;user-select:text}
+.draft .dk{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--dim);margin-top:3px}
+.draft .da{display:flex;gap:4px;flex:0 0 auto}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:600;
+  z-index:90;opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{padding:22px 0 calc(28px + env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-size:10.5px;line-height:1.7}
+footer .mono{font-size:10px;opacity:.8}
+@media (min-width:700px){
+  .list{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:10px}
+  .list>.card.empty{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1 class="wordmark"><small>COMPETITOR RADAR / 50 CH</small>경쟁 채널 레이더</h1>
+      <div class="live"><span class="dot"></span><span class="mono">LIVE DATA</span></div>
+    </div>
+    <p class="sub">@playtunekorea의 4개 트랙 · 실측 50채널 · 실제 제목 분석</p>
+  </header>
+
+  <nav><div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-radar" aria-selected="true" data-tab="radar">레이더<span class="n">요약</span></button>
+    <button class="tab" role="tab" id="tab-formula" aria-selected="false" data-tab="formula">제목 공식<span class="n">생성기</span></button>
+    <button class="tab" role="tab" id="tab-channels" aria-selected="false" data-tab="channels">채널<span class="n">50</span></button>
+  </div></nav>
+
+  <main>
+    <!-- ================= RADAR ================= -->
+    <section id="sec-radar" class="on">
+      <div class="card radar-card">
+        <div class="radar-head">
+          <span class="t">SIGNAL MAP · 50 CHANNELS</span>
+          <span class="t" id="radarScale">R=구독 규모</span>
+        </div>
+        <div class="radar-wrap">
+          <svg class="radar" viewBox="0 0 240 240" role="img" aria-label="50개 경쟁 채널 레이더 맵">
+            <defs>
+              <radialGradient id="scanGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="var(--acc)" stop-opacity=".22"/>
+                <stop offset="100%" stop-color="var(--acc)" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="var(--acc)" stop-opacity=".22"/>
+                <stop offset="100%" stop-color="var(--acc)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <circle cx="120" cy="120" r="92" fill="none" stroke="var(--line)" stroke-width=".7"/>
+            <circle cx="120" cy="120" r="92" fill="url(#scanGrad)"/>
+            <circle cx="120" cy="120" r="26" class="ring"/>
+            <circle cx="120" cy="120" r="49" class="ring"/>
+            <circle cx="120" cy="120" r="71" class="ring"/>
+            <circle cx="120" cy="120" r="71" class="ring dash"/>
+            <line x1="120" y1="26" x2="120" y2="214" class="spoke"/>
+            <line x1="26" y1="120" x2="214" y2="120" class="spoke"/>
+            <text class="tick" x="120" y="12" text-anchor="middle">FOLK · INDIE</text>
+            <text class="tick" x="120" y="236" text-anchor="middle">AI · 답가</text>
+            <text class="tick" x="8" y="118" text-anchor="start">CAFE · JAZZ</text>
+            <text class="tick" x="232" y="118" text-anchor="end">NIGHT · SLEEP</text>
+            <g class="sweep">
+              <path d="M120 120 L212 120 A92 92 0 0 0 185 55 Z" fill="url(#sweepGrad)"/>
+              <line x1="120" y1="120" x2="212" y2="120" stroke="var(--acc)" stroke-width=".6" opacity=".6"/>
+            </g>
+            <g id="blips"></g>
+          </svg>
+        </div>
+        <div class="legend" id="legend"></div>
+        <p class="hint">점 = 채널 1곳 · 가운데일수록 구독 규모가 큼 · 눌러서 채널 카드 열기</p>
+      </div>
+
+      <div class="sec-title"><span class="k">READOUT</span><h2>레이더 요약</h2><span class="rule"></span></div>
+      <div class="nums" id="nums"></div>
+
+      <div class="card pad" style="margin-top:8px">
+        <div class="sec-title" style="margin:0 0 10px"><span class="k">TITLE DNA</span><h2>제목 유형 비율</h2><span class="rule"></span></div>
+        <div class="bar" id="mixbar"></div>
+        <div class="mix-legend" id="mixlegend"></div>
+        <div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap">
+          <div><div class="mono" style="font-size:19px;color:var(--ink)" id="lenMean">-</div><div style="font-size:10.5px;color:var(--dim)">평균 글자 수</div></div>
+          <div><div class="mono" style="font-size:19px;color:var(--ink)" id="lenMedian">-</div><div style="font-size:10.5px;color:var(--dim)">중앙값</div></div>
+          <div><div class="mono" style="font-size:19px;color:var(--ink)" id="pctPl">-</div><div style="font-size:10.5px;color:var(--dim)">[Playlist] 표기</div></div>
+          <div><div class="mono" style="font-size:19px;color:var(--ink)" id="pctPipe">-</div><div style="font-size:10.5px;color:var(--dim)">| · ㅣ 구분자</div></div>
+          <div><div class="mono" style="font-size:19px;color:var(--ink)" id="pctEn">-</div><div style="font-size:10.5px;color:var(--dim)">영문 병기</div></div>
+        </div>
+      </div>
+
+      <div class="sec-title"><span class="k">TRACK TABLE</span><h2>트랙별 제목 문법</h2><span class="rule"></span></div>
+      <div class="card pad" style="overflow-x:auto">
+        <table class="tt" id="trackTable"></table>
+      </div>
+
+      <div class="sec-title"><span class="k">KEYWORDS</span><h2>실제로 쓰인 단어</h2><span class="rule"></span></div>
+      <div class="card pad">
+        <div id="kwblocks"></div>
+        <p class="hint" style="text-align:left;margin-top:10px">단어를 누르면 그 단어가 제목에 들어간 채널만 추립니다.</p>
+      </div>
+
+      <div class="sec-title"><span class="k">FINDINGS</span><h2>핵심 발견</h2><span class="rule"></span></div>
+      <div class="find" id="findings"></div>
+    </section>
+
+    <!-- ================= FORMULA ================= -->
+    <section id="sec-formula">
+      <div class="sec-title" style="margin-top:4px"><span class="k">STEP 1</span><h2>트랙 고르기</h2><span class="rule"></span></div>
+      <div class="trackpick" id="fxTracks"></div>
+      <div class="sec-title" style="margin:2px 0 10px"><span class="k">STEP 2</span><h2>공식 고르기</h2><span class="rule"></span></div>
+      <div id="fxList"></div>
+
+      <div class="card pad" id="composer" style="margin-top:4px;display:none">
+        <div class="sec-title" style="margin:0 0 4px"><span class="k">STEP 3</span><h2>제목 만들기</h2><span class="rule"></span></div>
+        <div style="font-size:11.5px;color:var(--dim);margin-bottom:2px" id="composerFx"></div>
+        <div id="slots"></div>
+        <div class="preview">
+          <div class="pl">PREVIEW · @playtunekorea</div>
+          <div class="pt" id="previewT">—</div>
+          <div class="meta">
+            <span class="len" id="previewLen"></span>
+            <span class="acts">
+              <button class="btn sm" id="btnRoll">다시 조합</button>
+              <button class="btn sm primary" id="btnCopy">복사</button>
+              <button class="btn sm" id="btnDraft">초안 저장</button>
+            </span>
+          </div>
+          <div id="copyFallback" style="display:none;margin-top:10px">
+            <div style="font-size:10.5px;color:var(--dim);margin-bottom:4px">아래 상자를 길게 눌러 복사하세요</div>
+            <textarea id="copyArea" readonly style="width:100%;min-height:52px;border:1px solid var(--line);
+              background:var(--panel);color:var(--ink);border-radius:9px;padding:8px 9px;font-size:13px;
+              font-family:Pretendard,sans-serif;line-height:1.45;-webkit-user-select:text;user-select:text"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title"><span class="k">DRAFTS</span><h2>저장한 초안</h2><span class="rule"></span></div>
+      <div class="card pad drafts" id="drafts"></div>
+    </section>
+
+    <!-- ================= CHANNELS ================= -->
+    <section id="sec-channels">
+      <div class="tools">
+        <div class="search">
+          <span class="ic">⌕</span>
+          <input id="q" type="search" placeholder="채널·제목·태그 검색" autocomplete="off">
+        </div>
+        <div class="rowtools"><div class="chips" id="filters"></div></div>
+        <div class="sortrow">
+          <select class="sort" id="sort" aria-label="정렬">
+            <option value="subs">구독자 많은 순</option>
+            <option value="subs_asc">구독자 적은 순</option>
+            <option value="name">이름순</option>
+          </select>
+          <button class="chip" id="favOnly" data-fav="0">★ 찜만</button>
+          <span class="count" id="cnt">50</span>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="mono" id="footNote"></div>
+    실측 기준일 2026-12-08 · 구독자·조회수는 유튜브 표기값<br>
+    <span class="mono">@playtunekorea · Playtune_Korea</span>
+  </footer>
+</div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="채널 상세">
+  <div class="sheet-hd">
+    <div class="grab"></div>
+    <div class="top">
+      <h3 id="shTitle">—</h3>
+      <button class="close" id="shClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="meta2" id="shMeta"></div>
+  </div>
+  <div class="sheet-bd" id="shBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"tracks":[{"id":"T1","name":"감성 포크 · 어쿠스틱 · 인디","short":"포크·인디","desc":"감성 팝·인디·7080 포크 플레이리스트 상위권"},{"id":"T2","name":"새벽 · 밤 발라드 · 수면 · 위로","short":"밤·수면","desc":"새벽 감성 발라드와 수면·힐링 장시간 음악"},{"id":"T3","name":"카페 · 비 · 계절 · 재즈 · LP","short":"카페·재즈","desc":"카페·비 오는 날·계절 무드와 LP/카세트 감성"},{"id":"T4","name":"AI 음악 · 자작곡 · 답가","short":"AI·답가","desc":"AI 자작곡·AI 커버·답가·스토리텔링 채널"}],"channels":[{"id":"UCVut4hqvrjQC4qDE3oc5qig","name":"때껄룩ᴛᴀᴋᴇ ᴀ ʟᴏᴏᴋ","handle":"@takealook.","url":"https://www.youtube.com/@takealook.","track":"T1","subs":"184만","subs_n":1840000,"videos_n":401,"one":"감성 팝·인디 플리 최상위. 제목이 전부 구어체 한 문장이다.","tags":["구어체 상황형","[Playlist] 태그","영문 병기"],"note":"184만 구독. 이 채널 제목만 봐도 \"곡수·시간 없는 구어체\"가 상위권 공식임이 보인다.","videos":[{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 따사로운 봄을 기다리며 spring pop 🌱🌼","v":"1864만회","vn":18640000,"p":"3년 전","id":"DpcJP-wQWGI","dur":"3:00:00"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 질리도록 듣는 히트곡엔 그 이유가 있다𝐅𝐞𝐚𝐭. 𝐋𝐚𝐮𝐯, 𝐋𝐚𝐧𝐲, 𝐇𝐨𝐧𝐧𝐞, 𝐤𝐞𝐬𝐡𝐢, 𝐏𝐞𝐝𝐞𝐫 𝐄𝐥𝐢𝐚𝐬, 𝐓𝐫𝐨𝐲𝐞 𝐒𝐢𝐯𝐚𝐧, 𝐂𝐡𝐚𝐫𝐥𝐢𝐞 𝐏𝐮𝐭𝐡","v":"1840만회","vn":18400000,"p":"3년 전","id":"x6i3_LfeTjY","dur":"4:00:00"},{"t":"들으면 내심장 쿵쾅쿵쾅쾅쾅 와그작 와장창","v":"1383만회","vn":13830000,"p":"7년 전","id":"_gB-TMGfa-o","dur":"30:05"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 이거 틀면 운전하다 옆차선에서 제목 알려 달라한다.","v":"1377만회","vn":13770000,"p":"5년 전","id":"EgJd_c0aB_g","dur":"29:30"}]},{"id":"UCusW_eHZw_tWLVRv0fzxj_g","name":"소울뮤직TV","handle":"@SoulMusic-TV","url":"https://www.youtube.com/@SoulMusic-TV","track":"T1","subs":"64만","subs_n":640000,"videos_n":445,"one":"김광석·7080 포크 명곡 모음. 곡수를 제목 앞에 세운다.","tags":["곡수 표기","가수명 나열","헌정 키워드"],"note":"2026-11-27 벤치마킹에서 확인한 63.9만 → 현재 64만.","videos":[{"t":"90~2000년 초 댄스곡 모음, 90년대에서 2000년대 초반 히트했던 신나는 댄스음악 40곡 연속듣기. 기분좋을때 들으면 더욱신나는 노래, 보고듣는 소울뮤직TV","v":"2168만회","vn":21680000,"p":"6년 전","id":"a4ECAYdyjuU","dur":"2:28:25"},{"t":"이승철 노래모음 BEST 50곡 연속듣기, 보고듣는 소울뮤직TV","v":"931만회","vn":9310000,"p":"6년 전","id":"oQyGWrNMtHU","dur":"3:17:20"},{"t":"90년대 노래모음, 90년대 댄스곡 모음 ,90년대 히트곡 모음, 기분좋을때 들으면 더욱 신나는 노래, 보고듣는 소울 뮤직 TV","v":"749만회","vn":7490000,"p":"6년 전","id":"kufYsawKD_U","dur":"2:34:16"},{"t":"임영웅 노래 모음, 소울뮤직TV","v":"733만회","vn":7330000,"p":"4년 전","id":"m7ckA1-qEVI","dur":"3:48:50"}]},{"id":"UCar9oYK4MhLoU60j-GtOajg","name":"my blue valentine","handle":"@mybluevalentine","url":"https://www.youtube.com/@mybluevalentine","track":"T1","subs":"36.6만","subs_n":366000,"videos_n":79,"one":"류이치 사카모토·히사이시 조 등 서정 피아노·어쿠스틱 큐레이션.","tags":["시적 한 줄","작곡가명 훅","짧은 제목"],"note":"곡수를 안 쓰고 \"내가 사랑한 X의 음악\"으로 통일.","videos":[{"t":"[Playlist] 내가 사랑한 류이치사카모토의 음악","v":"607만회","vn":6070000,"p":"5년 전","id":"8_p8VoHF2NE","dur":"44:11"},{"t":"[Playlist] 눈이 내린다. 밤의 끝이 하얘졌다.","v":"553만회","vn":5530000,"p":"5년 전","id":"4Ei4dHzLiDE","dur":"36:08"},{"t":"[Playlist] 내가 사랑한 히사이시 조의 음악","v":"370만회","vn":3700000,"p":"5년 전","id":"RhNJCS3hX6c","dur":"35:39"},{"t":"[Playlist] 내가 사랑한 류이치사카모토의 음악","v":"302만회","vn":3020000,"p":"3년 전","id":"GTMcaAKXxAY","dur":"39:11"}]},{"id":"UCIgExf_1rQmJOk_FgcUxv1g","name":"Romantic Guitar","handle":"@romanticguitar.no1","url":"https://www.youtube.com/@romanticguitar.no1","track":"T1","subs":"34.4만","subs_n":344000,"videos_n":59,"one":"60~80년대 멜로디를 기타 연주로 담은 기악 채널.","tags":["영문 병기","장시간 표기","추억 자극"],"note":"10~12시간 롱폼. 제목은 \"가장 낭만적인…\" 최상급 표현.","videos":[{"t":"로맨틱 기타 음악 music 가장 낭만적 인 순간을위한 최고의 기타 멜로디","v":"474만회","vn":4740000,"p":"3년 전","id":"irz1XRFZA0Q","dur":"10:55:02"},{"t":"이 멜로디는 삶의 압박을 잊게 도와줄 것입니다 💖 The Best Relaxing Guitar Music","v":"427만회","vn":4270000,"p":"3년 전","id":"OGSRrZROvlo","dur":"11:21:26"},{"t":"역대 최고의 기악 기타 곡 - 진정되고 편안하며 영감을 주는 70년대 80년대 90년대","v":"209만회","vn":2090000,"p":"3년 전","id":"rLvuJRq0jOo","dur":"11:35:59"},{"t":"기타 역사상 가장 아름다운 멜로디 100곡 - 50년대 60년대 70년대 최고의 히트곡","v":"79만회","vn":790000,"p":"3년 전","id":"Fpu55Lo3CFw","dur":"11:34:53"}]},{"id":"UCtRtVP8jFC-hjzRJ6EQhyGw","name":"핑프","handle":"@fingerprincess","url":"https://www.youtube.com/@fingerprincess","track":"T1","subs":"18.2만","subs_n":182000,"videos_n":470,"one":"국내 노동요·매장음악 대형 플리. 제목에 농담과 장담을 섞는다.","tags":["구어체 상황형","장담·농담 훅","광고없음 표기"],"note":"\"별로면 환불해드림 ㅋ\" 같은 도발형 문구 사용.","videos":[{"t":"[Playlist] 작업하면서 틀어놓기 좋은 노동요 국내음악 노래모음 플레이리스트 PART 2","v":"491만회","vn":4910000,"p":"5년 전","id":"9T11aHeg8ns","dur":"1:48:48"},{"t":"[Playlist] 진짜 여름 아니면 언제 들을래?🔥 | 첫곡부터 청량해서 여름에 틀어놓으면 기분 좋아지는 국내 노래모음 노동요 매장음악 플레이리스트ㅋ","v":"488만회","vn":4880000,"p":"2년 전","id":"ebPTIftheTw","dur":"2:30:58"},{"t":"[Playlist] 틀어놓으면 첫곡부터 극락가는 K-POP 노래모음 플레이리스트 | 케이팝 노동요 & 매장음악 플레이리스트","v":"433만회","vn":4330000,"p":"3년 전","id":"qohUYCQlM94","dur":"2:33:13"},{"t":"[Playlist] 틀어놓으면 자꾸 제목 물어보는 노래모음 플레이리스트 별로면 환불해드림 ㅋ 광고없음","v":"433만회","vn":4330000,"p":"4년 전","id":"HeRJPJZt5EM","dur":"2:52:11"}]},{"id":"UCmBqBxouLDy3Mfu4XzESuAA","name":"인디인디 In The Indie","handle":"@inthe_indie","url":"https://www.youtube.com/@inthe_indie","track":"T1","subs":"17.9만","subs_n":179000,"videos_n":null,"one":"숨은 인디곡 소개. 가수 이름 3~4명을 ••• 로 붙인다.","tags":["[Playlist] 태그","가수명 •••","감정 문장"],"note":"겨울·가을밤 같은 계절 훅을 앞에 두는 편.","videos":[{"t":"𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧 겨울을 좋아하는 사람들 | 이하이, 백예린, 존박, 권진아 •••","v":"605만회","vn":6050000,"p":"3년 전","id":"Kk9e-zkOk88","dur":"3:12:55"},{"t":"𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧 잔잔한 날이 되고싶은 나에게 | 최유리 노래모음","v":"508만회","vn":5080000,"p":"3년 전","id":"H6cuAclri98","dur":"3:13:08"},{"t":"𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧 가을밤에 든 생각 | 잔나비, 카더가든, 샘김, 김필 •••","v":"458만회","vn":4580000,"p":"3년 전","id":"0eyvWdgx_gk","dur":"2:32:06"},{"t":"𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧 여름을 좋아하는 그대에게 | 멜로망스, 폴킴, 볼빨간사춘기, 마리슈 •••","v":"399만회","vn":3990000,"p":"3년 전","id":"f4jS6yW83MU","dur":"2:04:30"}]},{"id":"UCyBxejyr-XoiJbHiRxWlFlg","name":"URLIST","handle":"@URLIST","url":"https://www.youtube.com/@URLIST","track":"T1","subs":"10.5만","subs_n":105000,"videos_n":268,"one":"감성힙합·R&B·인디 플리. \"어쩌다 틀었는데\" 우연 상황 훅.","tags":["구어체 상황형","[Playlist] 태그","영문 병기"],"note":"","videos":[{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 어쩌다 틀었는데, 분위기 무슨 일이야..🎧 | 감성힙합 R&B 인디 플레이리스트","v":"270만회","vn":2700000,"p":"1년 전","id":"__aJtOHNWHw","dur":"1:00:17"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 이 정도 분위기면 솔직히 반칙이지..🖤🎧 | 감성힙합 R&B 인디 플레이리스트","v":"262만회","vn":2620000,"p":"1년 전","id":"nygxAUibh54","dur":"1:00:12"},{"t":"URLIST - Right for You (Official Audio)","v":"223만회","vn":2230000,"p":"1년 전","id":"xKKZFYOw1YU","dur":"3:02"},{"t":"[𝗣𝗹𝗮𝘆𝗹𝗶𝘀𝘁] 그냥 틀어놓기 좋은 느좋 노래 모음💿🤎| chill vibes · R&B · mood","v":"141만회","vn":1410000,"p":"7개월 전","id":"lpVCXni0Ijs","dur":"2:07:06"}]},{"id":"UCjO4StI9jjPI9xSIIixsYdw","name":"퍼스널 Personal","handle":"@Personal-Playlist","url":"https://www.youtube.com/@Personal-Playlist","track":"T1","subs":"7.86만","subs_n":78600,"videos_n":475,"one":"카카오엔터 운영. 이별·계절 테마에 가수명을 길게 나열.","tags":["감정 키워드","가수명 나열","계절 훅"],"note":"기업 운영 채널이라 업로드 규칙이 매우 규격화돼 있다.","videos":[{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 날 사랑해서 떠난다며, 슬픈 남자 이별 발라드 모음ㅣ그대만 있다면, 그대가 내 안에 박혔다ㅣ너드커넥션, 임한별, 이홍기, DK, 테이, 허각, 먼데이키즈","v":"328만회","vn":3280000,"p":"2년 전","id":"njtqkv25m6g","dur":"53:32"},{"t":"청량감 가득한 페스티벌 노래 모음ㅣ나는 너의 음악이고 그런 마음 한 줄이야ㅣ잔나비, WOODZ, 멜로망스, 10CM","v":"165만회","vn":1650000,"p":"2년 전","id":"_vOgmhjvuWo","dur":"57:53"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 국내 봄 캐롤 플레이리스트ㅣ설레는 봄노래가 들려오는 계절🌸ㅣ장범준, 폴킴, 10CMㅣ퍼스널 플레이리스트","v":"144만회","vn":1440000,"p":"2년 전","id":"NyDuUBjN6x4","dur":"52:57"},{"t":"QWER 노래모음 플레이리스트ㅣ내 이름 맑음🌞 QWER의 청춘 알고리즘ㅣ2nd Mini Album 'Algorithm's Blossom' ㅣ고민중독, 디스코드, 가짜 아이돌","v":"125만회","vn":1250000,"p":"2년 전","id":"Ad_zVVB1l_k","dur":"51:19"}]},{"id":"UCkFxjsyYVFm4WuC7xhvV1tw","name":"주인장 𝐏𝐋𝐀𝐘𝐋𝐈𝐒𝐓","handle":"@주인장28","url":"https://www.youtube.com/@주인장28","track":"T1","subs":"3.57만","subs_n":35700,"videos_n":57,"one":"신나는 팝송 위주. \"~.zip\" 파일명식 유머 제목.","tags":["구어체 상황형","밈·유행어","신나는 무드"],"note":"","videos":[{"t":"𝐏𝐋𝐀𝐘𝐋𝐈𝐒𝐓 딴 거 필요 없어. 이거 틀면 그냥 기분 날아감.zip 신나는 팝송 다 모아놨음!","v":"535만회","vn":5350000,"p":"1년 전","id":"L3fvGsxqpFc","dur":"2:55:22"},{"t":"𝐏𝐋𝐀𝐘𝐋𝐈𝐒𝐓 새벽감성 인디 플레이리스트🌙🎧 | 잔나비, 카더가든, 최유리, 허회경, 10cm, 검정치마, 너드커넥션, 아이유","v":"234만회","vn":2340000,"p":"1년 전","id":"PRfXz1iN3_o","dur":"1:59:25"},{"t":"𝐏𝐋𝐀𝐘𝐋𝐈𝐒𝐓 작업이고 뭐고 후렴구 훅이 미친 극락 팝송.zip🎧🔥","v":"222만회","vn":2220000,"p":"1년 전","id":"RYvPg5KGUII","dur":"1:08:06"},{"t":"𝐏𝐋𝐀𝐘𝐋𝐈𝐒𝐓 작업이고 뭐고 무조건 극락 가는 팝송 🎧🔥[한국인들 이건 못참지😤]","v":"133만회","vn":1330000,"p":"1년 전","id":"trTQvlrNCVs","dur":"1:00:44"}]},{"id":"UCbE1k_k-kEJ42YXyrKv5ssQ","name":"해류","handle":"@hz_ii","url":"https://www.youtube.com/@hz_ii","track":"T1","subs":"3.11만","subs_n":31100,"videos_n":37,"one":"한 단어 시적 제목(추락·청춘)으로 승부하는 채널.","tags":["한 단어 제목","시적 감성","짧은 길이"],"note":"20~30분 짧은 플리. 제목에 정보를 거의 넣지 않는다.","videos":[{"t":"𝙿𝚕𝚊𝚢𝚕𝚒𝚜𝚝 추락","v":"579만회","vn":5790000,"p":"1년 전","id":"4vIDtcnUOuE","dur":"18:10"},{"t":"𝙿𝚕𝚊𝚢𝚕𝚒𝚜𝚝 청춘(靑春)","v":"539만회","vn":5390000,"p":"1년 전","id":"mQLJzQnfC0A","dur":"23:47"},{"t":"𝙿𝚕𝚊𝚢𝚕𝚒𝚜𝚝 마지막 겨울","v":"236만회","vn":2360000,"p":"1년 전","id":"9A_HyE4XsSM","dur":"29:53"},{"t":"𝙿𝚕𝚊𝚢𝚕𝚒𝚜𝚝 꿈","v":"61만회","vn":610000,"p":"1년 전","id":"59k6DcQoRD0","dur":"23:53"}]},{"id":"UCk2y89DF7L-gLL9Z9-1aUkw","name":"각성의 종","handle":"@dinhbat3","url":"https://www.youtube.com/@dinhbat3","track":"T1","subs":"2.4만","subs_n":24000,"videos_n":49,"one":"세시봉·통기타 7080 노래모음. 세대를 직접 호명한다.","tags":["세대 타깃","곡수·시간 표기","추억 자극"],"note":"\"50대 이상이 들으면…\"처럼 타깃을 제목에 쓴다.","videos":[{"t":"강촌사람들..세시봉콘서트 통기타| 강촌사람들 노래 모음🎻","v":"126만회","vn":1260000,"p":"3년 전","id":"ysuX6Yh1JPI","dur":"1:03:27"},{"t":"50대이상이 들으면 정말 좋아할 노래 추천곡🎻들으면 눈물날 것 같은 감동적인 노래","v":"30만회","vn":300000,"p":"2년 전","id":"BWgV6hdPfv0","dur":"58:46"},{"t":"금잔디 - 불멸의명곡🌼 금잔디 노래 모음","v":"26만회","vn":260000,"p":"3년 전","id":"QQW32ZCKqWg","dur":"56:27"},{"t":"🍄정의송 노래 모음 | 정의송 트로트 메들리 | 그랬었구나, 가고픈 부산송도, 옛날애인 🌺","v":"15만회","vn":150000,"p":"3년 전","id":"cwYbjXlgUrg","dur":"59:41"}]},{"id":"UCak5TbAj2DsLlFGOIpmwc4A","name":"세봄","handle":"@kiwnan-p6t","url":"https://www.youtube.com/@kiwnan-p6t","track":"T1","subs":"1.44만","subs_n":14400,"videos_n":37,"one":"20분대 짧은 플리. \"극락\" 같은 은어와 감정 문장.","tags":["감정 문장","은어 훅","짧은 길이"],"note":"","videos":[{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 여름밤 새벽 극락 플레이리스트 ⊹₊°.","v":"136만회","vn":1360000,"p":"1년 전","id":"25ra_vfTZuo","dur":"22:38"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 정말 네 마음을 말해줘","v":"133만회","vn":1330000,"p":"1년 전","id":"88ivcUIINOY","dur":"22:42"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 네가 원하는 사탕 발린 말뿐인 사과를 ⊹₊°.","v":"75만회","vn":750000,"p":"1년 전","id":"zRkggYMPXYU","dur":"21:02"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 우린 아직 흑백영화처럼 사랑하고","v":"70만회","vn":700000,"p":"6개월 전","id":"71_AXp38B7M","dur":"17:06"}]},{"id":"UCLkrbFVZWiEWY77gYHC1D_g","name":"unnown","handle":"@unnown0","url":"https://www.youtube.com/@unnown0","track":"T1","subs":"6.23천","subs_n":6230,"videos_n":27,"one":"새벽감성 인디 큐레이션. 제목에 가수 이름을 줄줄이 나열.","tags":["가수명 나열","새벽 키워드","주 1회 업로드"],"note":"6.2천 구독인데 영상 1편이 646만뷰 — 제목 한 줄로 터진 사례.","videos":[{"t":"𝑷𝒍𝒂𝒚𝒍𝒊𝒔𝒕 새벽감성 인디 플레이리스트 | 검정치마, 카더가든, 잔나비, 데이먼스이 윤지영 플리","v":"646만회","vn":6460000,"p":"1년 전","id":"LwJ5IUWLACw","dur":"47:43"},{"t":"𝑷𝒍𝒂𝒚𝒍𝒊𝒔𝒕 잔잔한 새벽감성 인디 플레이리스트 | 윤지영, 알레프, 한로로, 데이먼스이어, 카더가든, 혁오","v":"12만회","vn":120000,"p":"1년 전","id":"1mTDZkieR-M","dur":"41:06"},{"t":"𝑷𝒍𝒂𝒚𝒍𝒊𝒔𝒕 잔잔한 새벽감성 인디 플레이리스트 | wave to earth, Daniel, the black skirts","v":"10만회","vn":100000,"p":"1년 전","id":"uc_bsfkGEw0","dur":"40:59"},{"t":"𝑷𝒍𝒂𝒚𝒍𝒊𝒔𝒕 새벽감성 인디 플레이리스트 | 우효, 허회경, 오왠, 백아, 검정치마, 카더가든, 잔나비, 최유리, 너드커넥션","v":"2.9만회","vn":29000,"p":"1년 전","id":"dgyNrtNiUd4","dur":"46:04"}]},{"id":"UC1RG7m8FwFKgB3IpfN3ccew","name":"힐링트리뮤직 Healing Tree Music & Sounds","handle":"@HealingTreeMusic","url":"https://www.youtube.com/@HealingTreeMusic","track":"T2","subs":"160만","subs_n":1600000,"videos_n":376,"one":"10시간 수면·앰비언트. 제목에 Hz와 효능을 적는다.","tags":["시간 표기","Hz·효능 표기","빗소리"],"note":"160만 구독. 롱폼 수면 시장의 최상위.","videos":[{"t":"10시간 잔잔한 수면음악 🎵 스트레스 해소음악, 잠잘때 듣는 음악, 불면증치료음악, 수면유도음악 (My Dream)","v":"1.3억회","vn":130000000,"p":"7년 전","id":"p2fxv3PAtLU","dur":"10:02:03"},{"t":"3시간 잔잔한 수면음악 + 풀벌레소리 🎵 스트레스 해소음악, 잠잘때 듣는 음악, 불면증치료음악, 수면유도음악 (My Dream)","v":"3365만회","vn":33650000,"p":"5년 전","id":"6m0xbFKKPx0","dur":"3:04:51"},{"t":"1시간 잔잔한 수면음악 + 풀벌레소리 🎵 스트레스 해소음악, 잠잘때 듣는 음악, 불면증치료음악, 수면유도음악 (My Dream)","v":"3170만회","vn":31700000,"p":"5년 전","id":"DXB84VgBP18","dur":"1:02:09"},{"t":"10시간 포근한 수면음악 🎵 마음이 편안해지는 음악, 불면증치료음악, 잠잘오는음악, 수면유도음악 (Lavender)","v":"1639만회","vn":16390000,"p":"7년 전","id":"nsvYJQTFjmE","dur":"10:00:09"}]},{"id":"UCe_z-lf1t3vPM0FE61ILj9A","name":"Music Drawing","handle":"@musicdrawing3724","url":"https://www.youtube.com/@musicdrawing3724","track":"T2","subs":"96.7만","subs_n":967000,"videos_n":181,"one":"따옴표 대사 + 수면음악. 7~10시간 장시간.","tags":["따옴표 대사","수면 키워드","시간 표기"],"note":"96.7만 구독. 영상 1편이 1,694만뷰.","videos":[{"t":"\"In the rain\" 로맨틱한 수면음악 - 그대는 꿈이었을까..","v":"1694만회","vn":16940000,"p":"5년 전","id":"pi7rX5G7x48","dur":"7:21:05"},{"t":"\"지친 하루를 보낸 너에게..\" 마음을 위로하는 수면음악","v":"1374만회","vn":13740000,"p":"3년 전","id":"roX5WVVYmb4","dur":"9:45:53"},{"t":"\"오늘 밤, 눈이 내리면\" 동화같은 수면음악 - White Snow","v":"1208만회","vn":12080000,"p":"5년 전","id":"63d3-whkFY0","dur":"7:28:15"},{"t":"\"수고했어.. 오늘은 푹자!\" 당신을 위로하는 수면음악","v":"1021만회","vn":10210000,"p":"4년 전","id":"Ndk7Y4LLXvY","dur":"8:33:41"}]},{"id":"UCweFCeE7R38-pvPl6RifWpw","name":"네고막을책임져도될까","handle":"@micasfu","url":"https://www.youtube.com/@micasfu","track":"T2","subs":"83만","subs_n":830000,"videos_n":377,"one":"파리·계절 감성 플리. 제목은 짧은 시 한 줄.","tags":["시적 한 줄","[playlist] 소문자","장소 훅"],"note":"83만 구독. 곡수·시간 없이 장면만 쓴다.","videos":[{"t":"[playlist] 나른한 오후, 그 따스한 햇살과 함께:)","v":"706만회","vn":7060000,"p":"6년 전","id":"iuyG9gbZHFM","dur":"37:55"},{"t":"[playlist] 초여름의 피크닉","v":"662만회","vn":6620000,"p":"4년 전","id":"uHvk5d1i6UY","dur":"1:22:29"},{"t":"[playlist] 그냥.. 오늘 니가 꼭 들었음 하는 노래","v":"637만회","vn":6370000,"p":"6년 전","id":"i9OmCpNZghA","dur":"32:44"},{"t":"[playlist] 무드가 흐르는 파리의 어느 한적한 강가에서","v":"547만회","vn":5470000,"p":"5년 전","id":"osszvKODeTM","dur":"49:33"}]},{"id":"UC4FVoIeyD4VG9Qx9vTHkv8w","name":"뮤직 메이트 Music Mate","handle":"@musicmate2137","url":"https://www.youtube.com/@musicmate2137","track":"T2","subs":"50.1만","subs_n":501000,"videos_n":224,"one":"숲·모닥불·강아지 등 상황별 힐링음악.","tags":["상황 키워드","시간 표기","반려동물"],"note":"50.1만 구독, 224개 영상.","videos":[{"t":"마음이 편안해지는 힐링음악☁숲 속 휴식음악,모닥불 소리,스트레스 해소음악,명상음악 - \"With Coffee\"","v":"2212만회","vn":22120000,"p":"5년 전","id":"ZQWrleq-NhQ","dur":"3:16:02"},{"t":"편안한 강아지 음악 - 심리안정 음악ㅣ강아지가 좋아하는 음악 Pet Music(10시간)","v":"1592만회","vn":15920000,"p":"7년 전","id":"kqEpePJmv4I","dur":"10:30:51"},{"t":"하루의 끝, 편안한 침실에서 듣는 수면음악☁잠잘때 듣는 음악,불면증 치료 음악,수면유도음악","v":"1195만회","vn":11950000,"p":"5년 전","id":"gnQcIfUp8Ao","dur":"8:35:23"},{"t":"생각을 비우고 잠드는 시간☁편안한 밤을 위한 수면음악,불면증 치료 음악,잠잘때 듣는 음악","v":"860만회","vn":8600000,"p":"5년 전","id":"X901on9pDEo","dur":"7:42:27"}]},{"id":"UC4eth-_fKt2Wg79cQqV1a8Q","name":"터닝포인트뮤직","handle":"@TurningPointMusic","url":"https://www.youtube.com/@TurningPointMusic","track":"T2","subs":"32.7만","subs_n":327000,"videos_n":null,"one":"잔잔한 팝송 대형 플리. 연도·곡수·\"사장님\" 상황 훅.","tags":["연도 표기","곡수 표기","구어체 상황형"],"note":"32.7만 구독인데 1편이 1,453만뷰.","videos":[{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 𝟐𝟎𝟐𝟏 올해 가장 인기가 많았던 잔잔한 팝송 [69곡]","v":"1453만회","vn":14530000,"p":"4년 전","id":"DPmX85Tj8fY","dur":"3:36:53"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 도입부 너무 좋아 미쳐버린 팝송만 모아 왔습니다","v":"630만회","vn":6300000,"p":"4년 전","id":"3YnsMafTBqs","dur":"1:33:49"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 \" 사장님 지금 나오는 노래 뭐에요?\" / (52곡)팝송 /카페,매장음악 / 멀티샵 / 파티음악 / 잔잔한팝송","v":"620만회","vn":6200000,"p":"5년 전","id":"YHG3GM-uvlE","dur":"2:41:22"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 𝟐𝟎𝟐𝟏 올해 가장 인기가 많았던 잔잔한 팝송 [69곡]","v":"433만회","vn":4330000,"p":"4년 전","id":"REkpjVyYvOs","dur":"3:34:27"}]},{"id":"UCyMlpFLkx6y5Fg5T19OHudA","name":"레몬쓰","handle":"@lemonsplaylist","url":"https://www.youtube.com/@lemonsplaylist","track":"T2","subs":"31.5만","subs_n":315000,"videos_n":523,"one":"밤에 듣는 감성 발라드 24곡처럼 시간대+곡수를 앞세운다.","tags":["곡수 표기","시간대 훅","가사첨부"],"note":"","videos":[{"t":"밤에 듣기 좋은 감성 발라드 24곡 [가사첨부]ㅣPLAYLIST","v":"1770만회","vn":17700000,"p":"8년 전","id":"_qmcg4vqmVg","dur":"1:36:58"},{"t":"그 때 그 시절, 우리가 2011년도에 들었던 추억의 노래 모음ㅣPLAYLISTㅣ플레이리스트 광고없음","v":"666만회","vn":6660000,"p":"5년 전","id":"q9mCjvVsbRM","dur":"3:52:36"},{"t":"\"내가 237분 동안 사라진 이유\" 호불호 없는 감성 힙합 & 알앤비 노래 모음ㅣPLAYLISTㅣ플레이리스트 광고없음","v":"586만회","vn":5860000,"p":"4년 전","id":"SDsCCr03zXg","dur":"3:57:09"},{"t":"양다일 (Yang Da Il) - 고백 (sorry)ㅣ가사 Lyrics","v":"578만회","vn":5780000,"p":"8년 전","id":"gr3YgLuA9fk","dur":"3:33"}]},{"id":"UCTieDwi-vnwxBwJGruCWvTA","name":"감성 저장소","handle":"@Mood_storage","url":"https://www.youtube.com/@Mood_storage","track":"T2","subs":"16.9만","subs_n":169000,"videos_n":459,"one":"새벽 감정 문장형. 1인칭 고백 톤 제목.","tags":["1인칭 고백","새벽 키워드","감정 문장"],"note":"\"맞아 너 좋아해, 그러니깐 이 새벽에…\" 같은 대화체.","videos":[{"t":"맞아 너 좋아해, 그러니깐 이 새벽에 이런 잔잔한 사랑노래나 듣지","v":"681만회","vn":6810000,"p":"5년 전","id":"SPxobPvrd9w","dur":"27:57"},{"t":"첫곡만 들어봐 진짜 미쳤어,, 공허한 도시 위를 달리는 기분","v":"548만회","vn":5480000,"p":"5년 전","id":"VBLNKIoM7Jo","dur":"41:06"},{"t":"우울할때 듣기좋은 잔잔한 볼빨간사춘기 감성노래 모음","v":"249만회","vn":2490000,"p":"6년 전","id":"L9IncrhVCGg","dur":"51:36"},{"t":"진짜 많이 좋아했었다.","v":"221만회","vn":2210000,"p":"2년 전","id":"k43wj0tk2jo","dur":"26:33"}]},{"id":"UCZjAq4JJZAB0rC5LdxYCAsA","name":"디노사운드 Dino.S","handle":"@디노사운드","url":"https://www.youtube.com/@디노사운드","track":"T2","subs":"12.7만","subs_n":127000,"videos_n":8,"one":"\"눈만 감으세요 10분 안에 재워드려요\" 효능 약속형.","tags":["효능 약속","구어체","수면 키워드"],"note":"영상 8개로 12.7만 구독 — 소수 정예 롱폼.","videos":[{"t":"수면유도음악🌜 | 눈만 감으세요 10분 안에 재워드려요","v":"65만회","vn":650000,"p":"3년 전","id":"JASL4W52Zpo","dur":"50:57"},{"t":"🌜 최대한 빨리 재워주는 수면유도음악 | 잠잘때 듣는 음악","v":"176만회","vn":1760000,"p":"4년 전","id":"PKvuUgrb6Fk","dur":"56:20"},{"t":"수면유도음악🌜 | 만들다가 침 흘리고 자버린 잠잘때 듣는 음악😪 (+모닥불소리)","v":"138만회","vn":1380000,"p":"4년 전","id":"RhWfHc3MATo","dur":"48:07"},{"t":"수면 효율 두 배로 올려주는 수면유도음악 (+파도소리)","v":"39만회","vn":390000,"p":"4년 전","id":"zJIV16O7GUM","dur":"1:00:35"}]},{"id":"UCIo8R3MdI7Vh2rPvaCagLeQ","name":"고막플리 HP MUSIC","handle":"@HPMUSIC-s2d","url":"https://www.youtube.com/@HPMUSIC-s2d","track":"T2","subs":"10.1만","subs_n":101000,"videos_n":null,"one":"\"아침에 그냥 틀어 놓으세요\" 같은 지시문 제목.","tags":["지시문 제목","시간대 훅","OST 시리즈"],"note":"소설 OST를 붙인 \"JandH Story Music\" 시리즈를 병행한다.","videos":[{"t":"아침에 그냥 틀어 놓으세요 🎧편안한 하루를 위한 감성 팝송 / 감미로운 멜로디 Playlist🎵","v":"810만회","vn":8100000,"p":"1년 전","id":"_cB35dRMmGQ","dur":"1:04:11"},{"t":"아침에 그냥 틀어 놓으세요 🎧편안한 하루를 위한 감성 멜로디 / 감미로운 감성 팝송 Playlist. 43🎵","v":"156만회","vn":1560000,"p":"1년 전","id":"TBBobXJcSxU","dur":"1:02:06"},{"t":"아침에 그냥 틀어 놓으세요 🎧 편안한 하루를 위한 감성 멜로디 / 감미로운 감성 팝송, 제주도의 아침. 45🎵","v":"97만회","vn":970000,"p":"1년 전","id":"908EF3jM88o","dur":"1:05:58"},{"t":"아침에 그냥 틀어 놓으세요 🎧편안한 하루를 위한 감성 멜로디 / Just Let It Playlist 80🎵","v":"80만회","vn":800000,"p":"1년 전","id":"FxFuIg9z_vA","dur":"1:00:54"}]},{"id":"UC3BylayiGnGiCxZZ_OYOa-A","name":"Korean Ballads Playlist DD","handle":"@KoreanBalladsPlaylistDD","url":"https://www.youtube.com/@KoreanBalladsPlaylistDD","track":"T2","subs":"4.65만","subs_n":46500,"videos_n":365,"one":"발라드 명곡 30곡·가수 이름 나열·이모지 다수.","tags":["곡수 표기","가수명 나열","이모지"],"note":"","videos":[{"t":"하루 종일 듣기 좋은 노래🎈🎈일할때 듣기좋은 발라드 추천 광고없는 노래모음🎊🎊양파, 이승기,왁스,김범수,소울스타,원티드,숙희,","v":"425만회","vn":4250000,"p":"9개월 전","id":"gp-7-sUpsEA","dur":"1:01:27"},{"t":"가슴을 울리는 한국 발라드 명곡 30곡🎧 듣기만 해도 설레는 사랑 발라드 추천 💓 사랑하는 사람과 함께 듣고 싶은 감성 발라드","v":"156만회","vn":1560000,"p":"1년 전","id":"C59vTl-5pnA","dur":"1:27:53"},{"t":"하루 종일 듣기 좋은 노래 |일할때 듣기좋은 발라드 추천 광고없는 노래모음 | 나에게 그대만이 유해준, 이승철 그런 사람 또 없습니다, 백지영 잊지 말아요, 브라운 아이즈","v":"125만회","vn":1250000,"p":"10개월 전","id":"d3MhEcOPQyY","dur":"2:01:28"},{"t":"하루 종일 듣고 싶은 마음을 달래주는 발라드 🎶 광고 없는 감성 명곡 모음 | 백지영, 성시경, 더 원, 이승기, 김필, 양파, 임창정","v":"108만회","vn":1080000,"p":"11개월 전","id":"zQSLsJqdnKk","dur":"1:42:55"}]},{"id":"UCFarwrhYiOtFb33yH9hxjyw","name":"N Melody Ballad - 추억발라드","handle":"@NMelodyBallad","url":"https://www.youtube.com/@NMelodyBallad","track":"T2","subs":"2.53만","subs_n":25299,"videos_n":96,"one":"하루 끝 힐링 발라드. \"광고 없는\"을 전면에 세운다.","tags":["광고없음 표기","감정 키워드","가수명 나열"],"note":"","videos":[{"t":"하루 끝에 듣는 힐링 발라드 🎶 광고 없는 감성 명곡 모음｜백지영, 성시경, 더원, 이승기, 김필, 양파, 임창정 - 명곡 모음 광고없음","v":"120만회","vn":1200000,"p":"5개월 전","id":"85w3xNdP09U","dur":"49:49"},{"t":"일할때 듣기좋은 발라드 추천 광고없는 노래모음 - 유튜브 베스트곡 TOP BEST 100 - 임창정,성시경,더원,백지영,김필,양파,이승기,왁스,김범수,소울스타,원티드","v":"63만회","vn":630000,"p":"11개월 전","id":"1HdX3uu_c5Y","dur":"52:10"},{"t":"일할때 듣기좋은 발라드 추천 광고없는 노래모음 - 유튜브 베스트곡 TOP BEST 100 - 임창정,성시경,더원,백지영,김필,양파,이승기,왁스,김범수,소울스타,원티드","v":"27만회","vn":270000,"p":"1년 전","id":"I8kTHPJ_1XM","dur":"56:14"},{"t":"하루 끝에 듣는 힐링 발라드 🎶 광고 없는 감성 명곡 모음｜백지영, 성시경, 더원, 이승기, 김필, 양파, 임창정 - 명곡 모음 광고없음","v":"12만회","vn":120000,"p":"8개월 전","id":"W8SOVsBa0Lg","dur":"54:38"}]},{"id":"UC_cPoldoEGRsV_aOJIBRhgQ","name":"케이발라드 릴렉스","handle":"@케이발라드릴렉스","url":"https://www.youtube.com/@케이발라드릴렉스","track":"T2","subs":"1.55만","subs_n":15500,"videos_n":85,"one":"한국 발라드 명곡 30곡 포맷을 반복하는 채널.","tags":["곡수 표기","가수명 나열","감정 키워드"],"note":"","videos":[{"t":"가슴을 울리는 한국 발라드 명곡 30곡🎧 듣기만 해도 설레는 사랑 발라드 추천 💓 사랑하는 사람과 함께 듣고 싶은 감성 발라드","v":"378만회","vn":3780000,"p":"1년 전","id":"_1O18nKcnlw","dur":"2:10:41"},{"t":"가사에 빠지는 한국 발라드 BEST 30☁ 멍하니 듣기 좋은 발라드 추천🌟 마음속 깊이 남는 발라드 명곡 모음 30곡🌹 잊지 못할 사랑을 위한 발라드 플레이리스트","v":"37만회","vn":370000,"p":"1년 전","id":"Wn9gMk8EC8k","dur":"2:09:14"},{"t":"2025년 최신 한국 발라드 | 잊지 못할 사랑 이야기💑 연인과 함께 듣기 좋은 2025년 한국 발라드 명곡 모음 🎤 2025년 감성 발라드 베스트 30곡","v":"23만회","vn":230000,"p":"1년 전","id":"ZcfRahU065I","dur":"2:04:18"},{"t":"로맨스를 더하는 달달한 한국 발라드 모음 💖 감미로운 멜로디와 함께하는 사랑 발라드 🎧 한국 감성 발라드 플레이리스트 | 힐링되는 사랑 노래","v":"21만회","vn":210000,"p":"1년 전","id":"qyA2Q7NeT3M","dur":"2:08:03"}]},{"id":"UCSGC87iX0QhnIfUOI_B_Rdg","name":"essential;","handle":"@essentialme","url":"https://www.youtube.com/@essentialme","track":"T3","subs":"154만","subs_n":1540000,"videos_n":575,"one":"[Playlist] + 구어체 감탄 + 영문 병기 조합.","tags":["[Playlist] 태그","구어체 감탄","영문 병기"],"note":"154만 구독. 2026-11-29 실측 154만과 일치.","videos":[{"t":"[Playlist] 아니, 이런 노래는 어떻게 아는거야?? 너무 좋자나... | 노래 좀 듣는 애 플레이리스트😎ㅣShe has good taste in music😎","v":"1507만회","vn":15070000,"p":"6년 전","id":"g7c0W-8rNmw","dur":"1:04:46"},{"t":"[Playlist] 슬슬 연말 분위기를 내볼까요? | 퍼펙트 크리스마스 캐롤 플레이리스트🎄🎅🎁 | Best Christmas Pop Songs Of All Time","v":"832만회","vn":8320000,"p":"11개월 전","id":"q-ZFpbrokMg","dur":"2:52:46"},{"t":"[Playlist] 월요병 ㅃㅃㅣ산뜻하게 충전하는 하루! 활력 뿜뿜 BGM 2ㅣCharge Up Your Day!","v":"802만회","vn":8020000,"p":"7년 전","id":"F9Ex1ESEWN4","dur":"1:12:56"},{"t":"[Playlist] 트렌디한 카페에서 흐르는 팝송ㅣfrom Instagrammable Cafe","v":"765만회","vn":7650000,"p":"6년 전","id":"tRnJqiS_InY","dur":"47:32"}]},{"id":"UCKxknVfRWj3YKZuE_qiWZ4Q","name":"리플레이LEEPLAY","handle":"@leeplay.official","url":"https://www.youtube.com/@leeplay.official","track":"T3","subs":"86.3만","subs_n":863000,"videos_n":369,"one":"LP바·드립커피 감성. 제목이 짧은 장면 한 줄.","tags":["장면 묘사","짧은 제목","LP·카페 무드"],"note":"86.3만 구독. \"차분한 오후의 드립커피\" 2,279만뷰.","videos":[{"t":"차분한 오후의 드립커피","v":"2279만회","vn":22790000,"p":"5년 전","id":"BpwDFKFkpOY","dur":"1:42:55"},{"t":"[Playlist] 우리 나중에 파리 여행 가면 에펠탑 보면서 같이 듣자","v":"1057만회","vn":10570000,"p":"6년 전","id":"1yXZIFYv4SE","dur":"58:22"},{"t":"어느 낭만적인 파리의 밤에","v":"1020만회","vn":10200000,"p":"4년 전","id":"_P-3WRYy3Ys","dur":"2:40:49"},{"t":"존 메이어와 초원 위 드라이브 (playlist)","v":"975만회","vn":9750000,"p":"5년 전","id":"fiuA1hZrDtU","dur":"1:10:29"}]},{"id":"UCbsHYIZwk9pZIMp53ciDjOw","name":"JazzNe | 기분Jazz네","handle":"@MOODISJAZZ","url":"https://www.youtube.com/@MOODISJAZZ","track":"T3","subs":"38.8만","subs_n":388000,"videos_n":297,"one":"지브리·디즈니·영화 재즈를 10시간 플리로.","tags":["시간 표기","원작 IP 훅","[Playlist] 태그"],"note":"38.8만 구독.","videos":[{"t":"Playlist | 듣기만 해도 설레는, 크리스마스 재즈🎅 | Christmas Jazz Playlist","v":"712만회","vn":7120000,"p":"3년 전","id":"2BegA7SRYIQ","dur":"10:27:49"},{"t":"Playlist l 내가 사랑하는 영화 속 재즈 🎬 l Relaxing Jazz for Working, Studying, Focusing","v":"647만회","vn":6470000,"p":"2년 전","id":"mesRhn_OWA8","dur":"10:05:27"},{"t":"Playlist | 디즈니 공주, 재즈","v":"583만회","vn":5830000,"p":"4년 전","id":"DPROFkADGm0","dur":"10:15:07"},{"t":"Playlist | 지브리, 재즈 | GHIBLI Jazz","v":"565만회","vn":5650000,"p":"3년 전","id":"7lq6e4Lu4B8","dur":"10:37:31"}]},{"id":"UCBnMxlW70f0SB4ZTJx124lw","name":"MONKEY BGM","handle":"@MonkeySoundDesign","url":"https://www.youtube.com/@MonkeySoundDesign","track":"T3","subs":"34.4만","subs_n":344000,"videos_n":553,"one":"카페·매장 재즈. \"중간광고없음\"을 제목에 명시.","tags":["중간광고없음","시간 표기","이모지"],"note":"34.4만 구독, 553개 영상.","videos":[{"t":"💓스타벅스 매장음악 ( 중간광고없음❗) / Starbucks Jazz Piano Music / 카페음악, 매장음악, 라운지음악","v":"1687만회","vn":16870000,"p":"4년 전","id":"86gToHFkbiU","dur":"6:30:58"},{"t":"🍷고급스러운 분위기에 어울리는 재즈음악 l 호텔 라운지 재즈 , 카페재즈, 매장음악 l Relaxing Jazz Piano Music","v":"1175만회","vn":11750000,"p":"4년 전","id":"b1F2AVsJ05c","dur":"6:47:23"},{"t":"☕ 뭐지? 나 스타벅스 언제왔지? 🤭 l 중간 광고 없는❗ 매장 음악, 카페 음악 l starbucks jazz piano music","v":"694만회","vn":6940000,"p":"5년 전","id":"BcbmFxbdsJ0","dur":"6:03:11"},{"t":"💰돈을 부르는 재즈BGM l ❗ 중간광고없음 l 카페재즈BGM , 재즈BGM l Cafe Jazz BGM","v":"649만회","vn":6490000,"p":"5년 전","id":"ofNzI5b03KA","dur":"6:10:41"}]},{"id":"UCdp8WGk7l78AIGooOvO35IQ","name":"Blue rain","handle":"@블루레인","url":"https://www.youtube.com/@블루레인","track":"T3","subs":"27.1만","subs_n":271000,"videos_n":276,"one":"비 오는 날·계절 팝송. \"Design making tutorial\"을 부제로.","tags":["날씨 훅","영문 병기","제작과정"],"note":"27.1만 구독. 제작 과정을 부제로 달아 차별화.","videos":[{"t":"무드있는 잔잔한 팝송 플리🌙 감성 팝송 모음 | 적당한 비트, 책읽을때 듣기 좋은 음악 | Design making tutorial","v":"1147만회","vn":11470000,"p":"4년 전","id":"JUzPQ0JalHE","dur":"3:24:28"},{"t":"도입부 부터 좋은 출근준비 팝송✨활기찬 뉴욕 아침의 분위기🌞Design making tutorial | 노동요, 신나는 팝송| 중간광고없음","v":"527만회","vn":5270000,"p":"4년 전","id":"p9HjZshdjt4","dur":"3:10:37"},{"t":"가을에 듣기좋은 노래 모음🍁 도입부 부터 좋은 팝송 감성 플리 | Design making tutorial","v":"432만회","vn":4320000,"p":"4년 전","id":"5dppORtI6RA","dur":"2:54:38"},{"t":"퇴근길 노래와 노을지는 도시 ✨ 저녁에 듣기좋은 잔잔한 감성 팝송 | Design making tutorial","v":"427만회","vn":4270000,"p":"4년 전","id":"cG_2ZSvaE0Y","dur":"3:05:20"}]},{"id":"UC5OStgYPn8_UbILMFNFF_-w","name":"재즈오빠 Jazzoppa","handle":"@Jazzoppa","url":"https://www.youtube.com/@Jazzoppa","track":"T3","subs":"25.9만","subs_n":259000,"videos_n":151,"one":"\"재진스\"처럼 가수명+재즈를 합친 별명 제목.","tags":["별명 합성어","시리즈화","시간 표기"],"note":"25.9만 구독. 8시간짜리 편곡 플리가 주력.","videos":[{"t":"'재진스' | 뉴진스 재즈 플리 pt.II [playlist]","v":"361만회","vn":3610000,"p":"3년 전","id":"xRqPBkklonM","dur":"8:00:06"},{"t":"'재루시카' | 요루시카 재즈편곡 플리 [playlist]","v":"195만회","vn":1950000,"p":"2년 전","id":"fsDV-TQdTI0","dur":"8:15:09"},{"t":"𝗣𝗹𝗮𝘆𝗹𝗶𝘀𝘁 | 오늘 매장음악, 이 플리 하나면 해결","v":"166만회","vn":1660000,"p":"4년 전","id":"JXkzFO7cAC8","dur":"3:21:50"},{"t":"'재이유' | 아이유 재즈편곡 플리 [playlist]","v":"147만회","vn":1470000,"p":"2년 전","id":"o_oy760hgSY","dur":"8:30:41"}]},{"id":"UCHCyX77xqN9OVjLzMpAZvXw","name":"WRG 우리가 듣고 싶어서 연주한 playlist","handle":"@WRGplaylist","url":"https://www.youtube.com/@WRGplaylist","track":"T3","subs":"23.6만","subs_n":236000,"videos_n":114,"one":"직접 연주한 재즈. \"No AI\"를 명시해 신뢰를 세운다.","tags":["No AI 표기","시간 표기","[Playlist] 태그"],"note":"23.6만 구독. \"아무 생각하기 싫을 때\" 2,179만뷰.","videos":[{"t":"[Playlist] 아무 생각하기 싫을 때 가만히 듣기 좋은 잔잔한 재즈 | Cozy Jazz ㅣNo AIㅣRelaxing Background Music","v":"2179만회","vn":21790000,"p":"3년 전","id":"Llour2YvsiI","dur":"1:00:31"},{"t":"잠이 솔솔.. 10분 안에 잠드는 꿀잠 수면 재즈 (중간광고 없음) | Sleep Jazz ㅣNo AI","v":"1377만회","vn":13770000,"p":"3년 전","id":"xZbjgsE-Vlo","dur":"1:04:50"},{"t":"[Playlist] 오롯이 혼자인 방 안에서, 그리고 재즈 | Work & Study Jazz ㅣNo AIㅣRelaxing Background Music","v":"848만회","vn":8480000,"p":"3년 전","id":"uTuuz__8gUM","dur":"8:02:27"},{"t":"[Playlist] 일하면서 틀어 놓기 좋은 잔잔한 8시간 재즈 플레이리스트 | Jazz 노래모음 카페 공부 독서 재택 코딩 ㅣNo AI","v":"768만회","vn":7680000,"p":"4년 전","id":"HfaIcB4Ogxk","dur":"8:17:04"}]},{"id":"UC3LTWdIZt0jD_9XQMKsnQVQ","name":"원플리 Oneplaylist","handle":"@Oneplaylist.official","url":"https://www.youtube.com/@Oneplaylist.official","track":"T3","subs":"23.2만","subs_n":232000,"videos_n":238,"one":"LP판 질감·하이틴·수험생 등 세대 상황 훅.","tags":["세대 상황","[Playlist] 태그","이모지"],"note":"23.2만 구독.","videos":[{"t":"부모님의 청춘과 함께 했었던 낡은 LP판 질감의 올드팝 감성🎧","v":"492만회","vn":4920000,"p":"6년 전","id":"rdltbM6E6Fc","dur":"26:49"},{"t":"[Playlist] 삶이 팍팍하게만 느껴질때 당신을 포근하게 안아줄 따스한 감성팝🧣","v":"395만회","vn":3950000,"p":"4년 전","id":"uWA00WUEBvU","dur":"49:11"},{"t":"[하이틴 Playlist] 넷플릭스 여주인공으로 보내버리는 팝송 모음✧･ﾟ","v":"306만회","vn":3060000,"p":"6년 전","id":"9vqzmlG8WYg","dur":"1:13:37"},{"t":"[Playlist] 잔잔하게 돌아온 그 해 여름 손님🍃","v":"238만회","vn":2380000,"p":"5년 전","id":"qU4EMc8PBEM","dur":"54:14"}]},{"id":"UClQLZ6IhugUkyRWjoVKPQVg","name":"Ode Studio Seoul","handle":"@OdeStudioSeoul","url":"https://www.youtube.com/@OdeStudioSeoul","track":"T3","subs":"21.3만","subs_n":213000,"videos_n":202,"one":"\"비 오는 날 미술관\", \"1990, 서울\" 같은 장소+연도.","tags":["장소 훅","소문자 playlist","시적 무드"],"note":"21.3만 구독. 제목에 파이프만 쓰고 정보는 뺀다.","videos":[{"t":"| playlist | 비 오는 날 미술관에서, 재즈","v":"426만회","vn":4260000,"p":"5년 전","id":"dQqVlUda25c","dur":"43:42"},{"t":"| playlist | 1990, 서울","v":"216만회","vn":2160000,"p":"5년 전","id":"np68rSzOSeY","dur":"1:05:10"},{"t":"| Vacance Mixtape | 미뤄둔 책을 읽으며","v":"138만회","vn":1380000,"p":"4년 전","id":"zWjS6yAiFaU","dur":"33:53"},{"t":"| playlist | 가을이 담긴 재즈","v":"137만회","vn":1370000,"p":"5년 전","id":"99Wy99ch3yI","dur":"53:52"}]},{"id":"UC2kPuCfWPDZhRg60gOdOlKg","name":"나의플레이리스트 naply","handle":"@na_ply","url":"https://www.youtube.com/@na_ply","track":"T3","subs":"10.6만","subs_n":106000,"videos_n":121,"one":"\"그시절 MP3·카세트\" 회상. 연대를 제목에 쓴다.","tags":["연대 표기","회상 키워드","카세트 감성"],"note":"10.6만 구독. 2000년대 발라드가 791만뷰.","videos":[{"t":"[그시절] 나의 오래된 MP3 속, 2000년대 발라드 노래모음 | 𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧 | 2000년대 노래모음","v":"791만회","vn":7910000,"p":"4년 전","id":"o-QxXe5kfoE","dur":"2:05:52"},{"t":"[PLAYLIST] 헤어진날, 폭풍오열하는 이별노래모음 BEST 20곡 [가사포함] [재업로드]","v":"744만회","vn":7440000,"p":"6년 전","id":"m5OeDX_5gLM","dur":"1:23:28"},{"t":"여행갈 때 듣기좋은 텐션UP 노래모음🛫 | 재업로드 | PLAYLIST | 가사포함","v":"599만회","vn":5990000,"p":"5년 전","id":"50WTrXSs15w","dur":"59:19"},{"t":"[PLAYLIST] 지치고 힘든 날, 남 몰래 울기좋은 노래 BEST 10곡 [가사포함]","v":"503만회","vn":5030000,"p":"6년 전","id":"HOeGsR7jsvs","dur":"43:14"}]},{"id":"UCCzKwUci2rcV-U-XZYVVTpA","name":"Jazz List l 재즈 리스트","handle":"@Jazzlist","url":"https://www.youtube.com/@Jazzlist","track":"T3","subs":"9.08만","subs_n":90800,"videos_n":96,"one":"헌책방·영화·픽사 등 장소/작품 재즈.","tags":["장소 훅","작품 IP","시간 표기"],"note":"9.08만 구독. 영화 재즈가 1,197분짜리로 257만뷰.","videos":[{"t":"[Playlist] 정처 없이 걷다가 들어간 헌책방에서 흘러나오는 재즈 l Jazz at the bookstore","v":"371만회","vn":3710000,"p":"3년 전","id":"sDDHIu6nwUs","dur":"4:00:08"},{"t":"[Playlist] 𝐌𝐨𝐯𝐢𝐞 𝐉𝐚𝐳𝐳, 우리가 사랑한 영화 속 재즈 | movie Jazz","v":"257만회","vn":2570000,"p":"3년 전","id":"NQnZO5AFQi8","dur":"11:57:49"},{"t":"[Playlist] 픽사와 함께 재즈 여행을 떠나볼까? l Pixar Jazz","v":"181만회","vn":1810000,"p":"3년 전","id":"e0z0YWJBbuk","dur":"8:19:55"},{"t":"[Playlist] 그 시절 우리가 사랑한 올드 팝송을, 재즈로 𝙡 𝙊𝙡𝙙 𝙋𝙤𝙥 𝙅𝙖𝙯𝙯","v":"159만회","vn":1590000,"p":"3년 전","id":"RgklqGI0Rr8","dur":"8:12:53"}]},{"id":"UC2LIddMCfU72Y4gpwV6fEZA","name":"JazzVintage92","handle":"@JazzVintage92","url":"https://www.youtube.com/@JazzVintage92","track":"T3","subs":"8.63만","subs_n":86300,"videos_n":204,"one":"\"눈 오는 숲속 카페\" 같은 계절 장면 + 시리즈명.","tags":["계절 장면","시리즈명 병기","소문자 playlist"],"note":"8.63만 구독. 시리즈명(Winter Notes)을 제목 끝에 붙인다.","videos":[{"t":"[playlist] 눈 오는 숲속 카페, 유리창 너머로 스며드는 휴식 | JazzVintage92 · Winter Notes","v":"224만회","vn":2240000,"p":"1년 전","id":"lMxC0LCCO70","dur":"2:15:59"},{"t":"[playlist] 조명의 온도, 따뜻하게 번지는 재즈 | JazzVintage92 · Cozy Notes","v":"104만회","vn":1040000,"p":"1년 전","id":"7mCRNyJY4lA","dur":"2:25:09"},{"t":"[playlist] 파리의 크리스마스, 빈티지 재즈로 물드는 거리 | JazzVintage92 · Winter Notes","v":"94만회","vn":940000,"p":"1년 전","id":"UGRVRkPjIzQ","dur":"2:26:35"},{"t":"[playlist] 안개 낀 숲, 고요히 머무는 순간 | JazzVintage92 · Cozy Notes","v":"92만회","vn":920000,"p":"1년 전","id":"TrEbDOBA7Q8","dur":"1:50:58"}]},{"id":"UCbGe5jill2XY05_TGvtKiPQ","name":"cherry cafe","handle":"@CherryMusic-office","url":"https://www.youtube.com/@CherryMusic-office","track":"T3","subs":"7.57만","subs_n":75700,"videos_n":287,"one":"영문 \"Cafe Playlist ☕\" + 감성 문장 + 영문 부제.","tags":["영문 병기","이모지","감정 문장"],"note":"7.57만 구독. 국문·영문 이중 제목.","videos":[{"t":"Cafe Playlist ☕ 편하게 듣기 좋은 카페 팝송 플레이리스트 🎶☕| A Chill Cafe Pop Playlist for Easy Listening","v":"238만회","vn":2380000,"p":"1년 전","id":"ELd23Hll3is","dur":"3:05:12"},{"t":"Cafe Playlist ☕ 한 번 들으면 계속 찾게 되는 겨울 카페 플리 🎶❄ | The Playlist You’ll Always Come Back to This Winter","v":"184만회","vn":1840000,"p":"1년 전","id":"D6SZaSbvOh4","dur":"3:00:49"},{"t":"Cafe Playlist ☕ 이 노래 뭐예요? 손님들이 물어보는 감성 음악 🎶☕","v":"180만회","vn":1800000,"p":"1년 전","id":"-wJSdsmH-pE","dur":"3:02:34"},{"t":"Cafe Playlist ☕ 도입부부터 너무 좋은 겨울 카페 플리 🎶❄ | A Perfect Winter Cafe Playlist from the Start","v":"126만회","vn":1260000,"p":"1년 전","id":"XlI5p2EsepY","dur":"3:03:30"}]},{"id":"UCuUZjOKD-F8RG0m6F9gpAKw","name":"hostless","handle":"@hostlessofficial","url":"https://www.youtube.com/@hostlessofficial","track":"T4","subs":"12만","subs_n":120000,"videos_n":198,"one":"영문 구어체 문장 제목 + 소문자 playlist.","tags":["영문 구어체","playlist 소문자","감정 은유"],"note":"12만 구독. 곡명 없이 문장만 쓰는 스타일.","videos":[{"t":"현실 직시가 안 되면 현실 직진 | playlist","v":"91만회","vn":910000,"p":"10개월 전","id":"e6jiGlFRgpg","dur":"48:31"},{"t":"완벽하게 한다는 건 안 하겠다는 말입니다 | playlist","v":"73만회","vn":730000,"p":"9개월 전","id":"T40adOYn_To","dur":"42:28"},{"t":"관심이 있으면 이미 하고 있어야 합니다 | playlist","v":"65만회","vn":650000,"p":"10개월 전","id":"2QL7OGdU-os","dur":"48:27"},{"t":"버텨라 그대는 그뭐냐 버터감자다 | playlist","v":"49만회","vn":490000,"p":"1년 전","id":"FtZWS9MdQbU","dur":"45:42"}]},{"id":"UCH_GRHtzVObBWPT9d8qhqsw","name":"머무르 MEOMURU","handle":"@meomuru_official","url":"https://www.youtube.com/@meomuru_official","track":"T4","subs":"8.2만","subs_n":82000,"videos_n":167,"one":"AI 자작곡으로 3,428만뷰. 제목은 질문형 한 문장.","tags":["질문형","AI 자작곡","짧은 제목"],"note":"「꿈꾸던 어른이 되었나요?」의 원곡 채널. 오빠의 답가 상대.","videos":[{"t":"꿈꾸던 어른이 되었나요?","v":"3428만회","vn":34280000,"p":"5개월 전","id":"GxChUrrY4bc","dur":"3:25"},{"t":"【 꿈꾸던 어른이 되었나요? 】 1시간 반복","v":"577만회","vn":5770000,"p":"4개월 전","id":"zrtYLEjkGv8","dur":"1:01:09"},{"t":"어른인 척 하는 중","v":"307만회","vn":3070000,"p":"3개월 전","id":"DUMUAz96l3w","dur":"4:19"},{"t":"오늘도 버텨낸 너에게 | 머무르 - 다들 이렇게 사는걸까","v":"99만회","vn":990000,"p":"6개월 전","id":"70wRHFS3MtM","dur":"3:43"}]},{"id":"UCq-yocWuPAvbj5qeWhNS2Sg","name":"알고보니 혼비백산","handle":"@알고보니혼비백산","url":"https://www.youtube.com/@알고보니혼비백산","track":"T4","subs":"4.69만","subs_n":46900,"videos_n":411,"one":"[300만뷰 돌파] 같은 성과 + AI Cover 표기.","tags":["성과 표기","AI Cover","감정 자극"],"note":"4.69만 구독. 성과를 제목 맨 앞에 두는 방식.","videos":[{"t":"[300만뷰 돌파] 사랑 참 - 장윤정 (AI Cover) | 가슴을 후벼파는 남성 락발라드 버전소름 주의 🎧) | #장윤정 #사랑참 #ai커버 #락발라드 #알고보니혼비백산","v":"376만회","vn":3760000,"p":"9개월 전","id":"Kwj2E9jzcMM","dur":"3:57"},{"t":"[100만뷰] 트로트 명곡이 '전설의 락발라드'로 재탄생! ｜마지막 연인 (AI 커버)#한혜진 #마지막연인 #락발라드 #AI커버 #SunoAI #알고보니혼비백산 #노래방애창곡","v":"117만회","vn":1170000,"p":"9개월 전","id":"qJ71-w1oDJk","dur":"3:47"},{"t":"[100만뷰달성]장윤정 - 너 떠난 후에...#장윤정 #너떠난후에 #락발라드 #커버곡 #노래커버#알고보니혼비백산","v":"116만회","vn":1160000,"p":"11개월 전","id":"sKw5mu26B-U","dur":"3:40"},{"t":"[100만뷰 감사합니다]가왕의 명곡을 락발라드로! 조용필 - 그 겨울의 찻집 (AI Cover / 알고보니 혼비백산)","v":"109만회","vn":1090000,"p":"6개월 전","id":"_GrNoR-QyMQ","dur":"5:24"}]},{"id":"UC-4FaX3D6lMBJ2qpfTvIPtQ","name":"playcoa","handle":"@playcoa","url":"https://www.youtube.com/@playcoa","track":"T4","subs":"3.64만","subs_n":36400,"videos_n":128,"one":"원곡에 여자 답가 버전을 붙이는 답가 전문 채널.","tags":["답가 표기","원곡명 병기","(여자 답가 ver.)"],"note":"3.6만 구독. 128개 영상 대부분이 답가 포맷.","videos":[{"t":"벌써 일년 - 브라운아이즈 (여자 답가 ver.)","v":"405만회","vn":4050000,"p":"4개월 전","id":"yu3aRZigm_s","dur":"3:36"},{"t":"눈물 - 리쌍 (여자 답가 ver.)","v":"216만회","vn":2160000,"p":"4개월 전","id":"QPKwrxZKvK4","dur":"3:47"},{"t":"도망가자 - MC몽 (여자 답가 ver.)","v":"186만회","vn":1860000,"p":"5개월 전","id":"mQlrU8ywX3U","dur":"3:06"},{"t":"수취인불명 - 프리스타일 (여자 답가 ver.)","v":"113만회","vn":1130000,"p":"4개월 전","id":"AHCDsNTW8S4","dur":"3:46"}]},{"id":"UCrr-htmJZs-SZ2utVA_frRA","name":"NEWPLE","handle":"@newple1115","url":"https://www.youtube.com/@newple1115","track":"T4","subs":"3.29만","subs_n":32900,"videos_n":30,"one":"AI 보이스 자작곡. \"자작곡 |\" 접두를 고정.","tags":["자작곡 표기","AI 보이스","시리즈 캐릭터"],"note":"3.3만 구독. \"AI빅뱅\" 시리즈가 1,271만뷰.","videos":[{"t":"자작곡 ㅣ AI빅뱅 - Falling Down","v":"1271만회","vn":12710000,"p":"3년 전","id":"jm4G8D_L2fk","dur":"4:29"},{"t":"자작곡ㅣAI빅뱅 - 너에게로 (To You)","v":"581만회","vn":5810000,"p":"3년 전","id":"rtS5Rq-HjoY","dur":"2:21"},{"t":"AI빅뱅 (AI BigBang) - Falling Down Instrumental","v":"9.2만회","vn":92000,"p":"3년 전","id":"I7Xap3XU8NI","dur":"4:31"},{"t":"AI빅뱅 (AI BigBang) - 너에게로 (To You) Instrumental","v":"6만회","vn":60000,"p":"3년 전","id":"XKUz1pqRqLQ","dur":"2:21"}]},{"id":"UCVvvHi6bDpvjutxfC9wiGCg","name":"Seoul Flow AI","handle":"@SeoulFlowAI","url":"https://www.youtube.com/@SeoulFlowAI","track":"T4","subs":"2.43만","subs_n":24300,"videos_n":248,"one":"AI Korean R&B 플리. 영문 제목 다수.","tags":["영문 제목","AI 표기","플리 포맷"],"note":"2.43만 구독, 248개 영상.","videos":[{"t":"【Korean RnB 2025】Playlist | BGM | Study | Cozy | Chill | Work | Relax | Coffee ☕ - Vo5 - ♬","v":"92만회","vn":920000,"p":"1년 전","id":"IAVViQmH-TE","dur":"1:15:24"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭☕ Let the Day Start Softly with Coffee and Korean Chill Music｜OST & R&B","v":"66만회","vn":660000,"p":"6개월 전","id":"FUrT7LN9VRU","dur":"2:46:36"},{"t":"Study & Chill with Korean R&B 2025 | Focus K-POP BGM Playlist for Work & Relaxing","v":"48만회","vn":480000,"p":"1년 전","id":"HPxGD7JfUHE","dur":"2:29:03"},{"t":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭☕ No Plans, Just Soft Music and a Sofa Kind of Day｜Korean Chill OST & R&B","v":"35만회","vn":350000,"p":"6개월 전","id":"wqsoym4N0jw","dur":"2:57:00"}]},{"id":"UCctTpTN2qJKFM4T1cjAG2MA","name":"소울 튠즈 레코드 | Soul Tunes Records","handle":"@소울튠즈레코드SoulTunes","url":"https://www.youtube.com/@소울튠즈레코드SoulTunes","track":"T4","subs":"2.25만","subs_n":22500,"videos_n":98,"one":"원곡을 70s 소울로 리워크. 영문 설명 병기.","tags":["AI Cover","연대 리워크","영문 병기"],"note":"2.25만 구독. \"1978 Motown Sound\" 같은 연대 키워드.","videos":[{"t":"쿨 – 작은 기다림 | 70s Soul & Motown Inspired Rework (AI Cover)","v":"118만회","vn":1180000,"p":"11개월 전","id":"MA9L5GA7rUY","dur":"3:35"},{"t":"김건모 - 잠 못 드는 밤 비는 내리고(Eng Ver.) | 70s Soul Groove Rework (AI Cover)","v":"27만회","vn":270000,"p":"10개월 전","id":"IoP4Pr437Us","dur":"3:48"},{"t":"원미연 – \"이별여행\" | 1978 Motown Sound Inspired Rework (AI Cover)","v":"25만회","vn":250000,"p":"10개월 전","id":"8YCb3_pYZp8","dur":"4:05"},{"t":"피노키오 - \"사랑과 우정사이\" in 1978 (AI Cover)","v":"22만회","vn":220000,"p":"11개월 전","id":"6pNa9JO-l0Q","dur":"4:49"}]},{"id":"UC0QY17Ebhz9dKnc62Fzyw-Q","name":"유일무이 락발라드","handle":"@유일무이락발라드","url":"https://www.youtube.com/@유일무이락발라드","track":"T4","subs":"1.23만","subs_n":12300,"videos_n":531,"one":"「제목」 + 줄거리 + Created with AI 고정 포맷.","tags":["「」 대괄호","AI 명시","스토리 한 줄"],"note":"1.23만 구독, 531개 영상. AI를 숨기지 않고 표기.","videos":[{"t":"「영원」 끝나지 않을 사랑의 약속 / 유일무이 락발라드 Created with AI","v":"189만회","vn":1890000,"p":"1년 전","id":"BxYZa5QFCB8","dur":"5:19"},{"t":"「비가 내리네」 이별의 순간, 눈물과 빗방울이 하나가 되다 / 유일무이 락발라드 Created with AI","v":"84만회","vn":840000,"p":"1년 전","id":"RNTTdaL9TH4","dur":"5:29"},{"t":"「상처」 후회와 고독의 정통 락발라드 / 유일무이 락발라드 Created with AI","v":"61만회","vn":610000,"p":"1년 전","id":"EoapLbPgTk0","dur":"6:00"},{"t":"락발라드 「그리움에 젖어」 애절한 기억 속에 스며든 사랑 / 유일무이 락발라드","v":"30만회","vn":300000,"p":"1년 전","id":"rdrLpzWqOVQ","dur":"5:43"}]},{"id":"UCCiJBZAzqx8T2ulLNCr9JqA","name":"트로트 감성 24","handle":"@트로트감성24","url":"https://www.youtube.com/@트로트감성24","track":"T4","subs":"6.52천","subs_n":6520,"videos_n":301,"one":"AI 가수 \"강서우\" 서사를 이어가는 트로트 채널.","tags":["AI 가수 캐릭터","트로트","서사"],"note":"6.5천 구독, 301개 영상.","videos":[{"t":"[마음꽃이 피는 밤] 감성을 적시는 트로트｜너무나도 듣기 좋은 서정적인 곡｜감성 발라드 신곡","v":"78만회","vn":780000,"p":"1년 전","id":"zf_hE5V-OAE","dur":"4:46"},{"t":"그늘진 사랑 - 가슴을 울리는 정통 발라드","v":"63만회","vn":630000,"p":"1년 전","id":"hO4BHmB0fng","dur":"5:15"},{"t":"돌아갈 수 없는 날 - 노래: AI 가수 강서우","v":"33만회","vn":330000,"p":"1년 전","id":"bkIJdq4VdwA","dur":"4:47"},{"t":"AI 가수 강서우 가을 감성 노래 | 세월의 길목에서 외 5곡","v":"9.3만회","vn":93000,"p":"1년 전","id":"9AwofRFo8AQ","dur":"24:32"}]},{"id":"UChFTTLUkf7q0ZXkbaM8-WVw","name":"Seoul Melody","handle":"@Seoul_Melody.11","url":"https://www.youtube.com/@Seoul_Melody.11","track":"T4","subs":"6.27천","subs_n":6270,"videos_n":57,"one":"AI 한국 드라마 OST 스타일 발라드.","tags":["OST 컨셉","영문+국문","AI 표기"],"note":"6.3천 구독인데 1편이 161만뷰.","videos":[{"t":"[한국 드라마 감성 OST] 이별의 노래, 이별 - 한국 드라마 스타일 OST, 슬픈 발라드","v":"161만회","vn":1610000,"p":"1년 전","id":"QyqE_NMeR2I","dur":"1:48:00"},{"t":"[한국 드라마 감성 OST] 이별의 노래, 이별 - 한국 드라마 스타일 OST, 슬픈 발라드","v":"9.7만회","vn":97000,"p":"1년 전","id":"lXemLB0K2kU","dur":"1:44:18"},{"t":"한국 드라마 발라드 | 슬픈 사랑 노래 - 이별에 딱 맞는 | 2025년 플레이리스트","v":"6만회","vn":60000,"p":"1년 전","id":"qIF0eJSMhuI","dur":"1:42:24"},{"t":"한국 발라드 OST 플레이리스트 ❤ 가슴을 울리는 애절한 한국 발라드, 진심을 담아","v":"4만회","vn":40000,"p":"1년 전","id":"h7DMtcYUYio","dur":"1:46:21"}]},{"id":"UCV3IgV0uwsUTL_hbbJaFhRg","name":"NAREVIN","handle":"@NAREVIN","url":"https://www.youtube.com/@NAREVIN","track":"T4","subs":"2.73천","subs_n":2730,"videos_n":190,"one":"\"듣자마자 Tension Up\" 자극 훅 + 이모지.","tags":["자극 훅","이모지","AI 표기"],"note":"2.7천 구독, 190개 영상.","videos":[{"t":"[AI 감성 음악 플레이]💥 듣자마자 심박수 200% 폭주 Mix 💥","v":"26만회","vn":260000,"p":"11개월 전","id":"QqkA0gBG4ms","dur":"13:50"},{"t":"🔥 진짜 페스티벌 시작합니다 | 듣자마자 Tension Up K-Trot Dance Festival 🔥","v":"10만회","vn":100000,"p":"6개월 전","id":"bw4b8vJ4f2g","dur":"20:53"},{"t":"🎉 듣자마자 떼춤 시작 | 트롯댄스 페스티벌 🎉","v":"4.5만회","vn":45000,"p":"6개월 전","id":"62Uk3n2D9O8","dur":"21:52"},{"t":"🔥듣자마자 TENSION UP 오늘은 떼춤이다 Festival Remix🔥","v":"4.2만회","vn":42000,"p":"6개월 전","id":"hpCU0Lx5xnk","dur":"13:58"}]},{"id":"UC3s_98KD93a4kTKM72owyRg","name":"Studio Eojjeoda (스튜디오 어쩌다)","handle":"@studioEojjeoda","url":"https://www.youtube.com/@studioEojjeoda","track":"T4","subs":"2.64천","subs_n":2640,"videos_n":244,"one":"AI로 만든 90년대 댄스 메들리. 연대+곡수.","tags":["연대 표기","곡수 표기","AI 표기"],"note":"2.6천 구독, 244개 영상.","videos":[{"t":"AI가 만든 90년대 댄스곡? 직접 들어보세요 🎵 레트로 댄스 메들리 23선 | 1시간 15분","v":"2.6만회","vn":26000,"p":"9개월 전","id":"C7dje3HNGBY","dur":"1:16:16"},{"t":"- 듣자마자 Tension 폭발♬♪ | 90년대 감성 폭발하는 AI 신나는 댄스곡 7곡 모음","v":"8.5천회","vn":8500,"p":"10개월 전","id":"fOieNxOMEu0","dur":"25:08"},{"t":"- 폭발하는 Tension♬ | 90년대 감성 DJ댄스플레이리스트","v":"6.6천회","vn":6600,"p":"10개월 전","id":"I7MUnleMJhc","dur":"1:26:20"},{"t":"90년대 나이트 분위기 댄스곡 TOP 20 | 추억의 플레이리스트","v":"4.1천회","vn":4100,"p":"8개월 전","id":"mC-EGJiNkHs","dur":"1:08:13"}]}],"stats":{"n_channels":50,"n_titles":200,"by_track":{"T1":13,"T2":12,"T3":13,"T4":12},"len_mean":49.8,"len_median":48.0,"mix":{"감정·장면":41,"구어체":26,"나열·기타":23,"정보형":10},"pct_playlist":48,"pct_pipe":40,"pct_bracket":28,"pct_emoji":36,"pct_english":76,"pct_quote":7,"pct_question":5,"keywords":{"시간대":[{"w":"밤","n":9},{"w":"새벽","n":7},{"w":"아침","n":5},{"w":"오후","n":2},{"w":"하루 끝","n":2},{"w":"출근","n":1},{"w":"저녁","n":1}],"계절·날씨":[{"w":"눈","n":7},{"w":"여름","n":5},{"w":"겨울","n":5},{"w":"가을","n":4},{"w":"크리스마스","n":3},{"w":"봄","n":2},{"w":"연말","n":1}],"감정·위로":[{"w":"감성","n":34},{"w":"사랑","n":20},{"w":"잔잔","n":16},{"w":"마음","n":8},{"w":"이별","n":7},{"w":"힐링","n":4},{"w":"위로","n":2}],"장소":[{"w":"카페","n":11},{"w":"매장","n":7},{"w":"파리","n":4},{"w":"숲","n":3},{"w":"드라이브","n":1},{"w":"호텔","n":1},{"w":"LP","n":1}],"수면·집중":[{"w":"수면","n":15},{"w":"불면","n":6},{"w":"작업","n":3},{"w":"휴식","n":2},{"w":"명상","n":1},{"w":"공부","n":1},{"w":"독서","n":1}],"AI·자작":[{"w":"AI","n":23},{"w":"Cover","n":6},{"w":"답가","n":4},{"w":"커버","n":3},{"w":"자작곡","n":2},{"w":"Suno","n":1}]},"per_track":{"T1":{"n":52,"len_mean":47.1,"mix":{"감정·장면":44,"구어체":31,"나열·기타":19,"정보형":6},"pct_playlist":69,"pct_pipe":31,"pct_emoji":29,"pct_english":81},"T2":{"n":48,"len_mean":53.4,"mix":{"정보형":25,"감정·장면":31,"나열·기타":8,"구어체":35},"pct_playlist":29,"pct_pipe":19,"pct_emoji":48,"pct_english":54},"T3":{"n":52,"len_mean":53.6,"mix":{"구어체":19,"나열·기타":23,"감정·장면":54,"정보형":4},"pct_playlist":75,"pct_pipe":60,"pct_emoji":40,"pct_english":94},"T4":{"n":48,"len_mean":45.2,"mix":{"나열·기타":42,"구어체":19,"감정·장면":33,"정보형":6},"pct_playlist":17,"pct_pipe":48,"pct_emoji":25,"pct_english":73}}},"formulas":[{"track":"T1","name":"우연 상황형","why":"틀어 본 계기와 감정을 한 문장으로. 곡수·시간 없이 상황만 던진다.","tpl":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 {상황}, {감정 한마디}","slots":[{"key":"상황","label":"어떤 순간에 트는지","options":["어쩌다 틀었는데","첫 곡만 들어봐","운전하다가","작업하다가","이불 속에서"],"ph":"어쩌다 틀었는데"},{"key":"감정 한마디","label":"그때 드는 감정","options":["분위기 무슨 일이야","기분이 확 좋아져","마음이 잔잔해져","완전 미쳤어"],"ph":"분위기 무슨 일이야"}],"examples":["𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 어쩌다 틀었는데, 분위기 무슨 일이야..🎧 | 감성힙합 R&B 인디 플레이리스트","𝐏𝐋𝐀𝐘𝐋𝐈𝐒𝐓 딴 거 필요 없어. 이거 틀면 그냥 기분 날아감.zip"],"forUs":"𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 퇴근길에 어쩌다 틀었는데, 어른의 하루가 위로가 돼","id":"T1-F1"},{"track":"T1","name":"계절·시간 + 감정 문장","why":"계절/시간대를 앞세우고 뒤에 감정 문장. 때껄룩·my blue valentine이 쓰는 방식.","tpl":"[Playlist] {계절·시간} {감정 문장}","slots":[{"key":"계절·시간","label":"언제 듣는지","options":["따사로운 봄을","눈이 내리는 밤을","늦은 오후를","겨울 아침을","새벽 세 시를"],"ph":"눈이 내리는 밤을"},{"key":"감정 문장","label":"그 순간의 마음","options":["기다리며","혼자 걷고 싶어서","조용히 넘기며","그냥 두고 와서","하얗게 물들인"],"ph":"조용히 넘기며"}],"examples":["𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 따사로운 봄을 기다리며 spring pop 🌱🌼","[Playlist] 눈이 내린다. 밤의 끝이 하얘졌다."],"forUs":"[Playlist] 눈이 내리는 밤, 어른의 하루를 혼자 넘기는 포크","id":"T1-F2"},{"track":"T1","name":"가수명 ••• 나열형","why":"테마 한 줄 + 가수 3~4명 + •••. 인디인디·unnown이 쓴다. 유명 가수 이름이 검색 유입을 만든다.","tpl":"𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧 {테마} | {가수1}, {가수2}, {가수3} •••","slots":[{"key":"테마","label":"플리의 테마","options":["겨울을 좋아하는 사람들","새벽감성 인디","잔잔한 날이 되고 싶은 나에게","가을밤에 든 생각"],"ph":"새벽감성 인디"},{"key":"가수1","label":"첫 번째 가수","options":["최유리","카더가든","잔나비","검정치마"],"ph":"최유리"},{"key":"가수2","label":"두 번째 가수","options":["카더가든","잔나비","10cm","너드커넥션"],"ph":"카더가든"},{"key":"가수3","label":"세 번째 가수","options":["잔나비","검정치마","허회경","백아"],"ph":"잔나비"}],"examples":["𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧 겨울을 좋아하는 사람들 | 이하이, 백예린, 존박, 권진아  •••","𝑷𝒍𝒂𝒚𝒍𝒊𝒔𝒕 새벽감성 인디 플레이리스트 | 검정치마, 카더가든, 잔나비"],"forUs":"𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧 서툰 어른의 밤 | 포크 감성 Vol.2 · 어른의 하루","id":"T1-F3"},{"track":"T1","name":"한 단어 시적 제목","why":"제목을 한 단어로 줄이고 스타일 문자로만 꾸민다. 해류·세봄식. 썸네일에 모든 걸 맡기는 방식.","tpl":"𝙿𝚕𝚊𝚢𝚕𝚒𝚜𝚝 {한 단어}","slots":[{"key":"한 단어","label":"한 단어로 정리","options":["추락","청춘","새벽","귀가","겨울","온도"],"ph":"귀가"}],"examples":["𝙿𝚕𝚊𝚢𝚕𝚒𝚜𝚝 추락","𝙿𝚕𝚊𝚢𝚕𝚒𝚜𝚝 청춘(靑春)"],"forUs":"𝙿𝚕𝚊𝚢𝚕𝚒𝚜𝚝 어른(大人)","id":"T1-F4"},{"track":"T2","name":"새벽 고백형","why":"1인칭 대화체로 시작해 새벽이라는 시간대를 붙인다. 감성 저장소의 주력.","tpl":"{고백 문장}, {시간대}엔 이런 {장르}나 듣지","slots":[{"key":"고백 문장","label":"1인칭 고백","options":["맞아 너 좋아해","아직도 생각나","괜찮은 척했어","잘 지내는 척했어"],"ph":"아직도 생각나"},{"key":"시간대","label":"언제","options":["이 새벽","늦은 밤","잠들기 전","하루 끝"],"ph":"이 새벽"},{"key":"장르","label":"무엇을","options":["잔잔한 사랑노래","감성 발라드","어른의 포크","조용한 피아노"],"ph":"잔잔한 사랑노래"}],"examples":["맞아 너 좋아해, 그러니깐 이 새벽에 이런 잔잔한 사랑노래나 듣지","첫곡만 들어봐 진짜 미쳤어,, 공허한 도시 위를 달리는 기분"],"forUs":"아직도 생각나, 이 새벽엔 그냥 감성 발라드나 듣지","id":"T2-F1"},{"track":"T2","name":"곡수 + 시간대 정보형","why":"밤·새벽 같은 시간대와 곡수를 함께. 밤·수면 트랙에서 정보형 비율이 가장 높다.","tpl":"{시간대}에 듣기 좋은 {장르} {곡수} [가사첨부]","slots":[{"key":"시간대","label":"듣는 때","options":["밤에","새벽에","잠들기 전에","하루 끝에"],"ph":"밤에"},{"key":"장르","label":"곡 종류","options":["감성 발라드","잔잔한 발라드","어른의 포크","위로가 되는 노래"],"ph":"감성 발라드"},{"key":"곡수","label":"몇 곡","options":["12곡","15곡","24곡","30곡"],"ph":"15곡"}],"examples":["밤에 듣기 좋은 감성 발라드 24곡 [가사첨부]ㅣPLAYLIST","𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 𝟐𝟎𝟐𝟏 올해 가장 인기가 많았던 잔잔한 팝송 [69곡]"],"forUs":"잠들기 전에 듣기 좋은 어른의 포크 15곡 [가사첨부]","id":"T2-F2"},{"track":"T2","name":"위로 + 광고없음·반복재생","why":"위로 문장 뒤에 \"광고 없는\"과 반복재생 횟수를 붙여 재생시간을 약속한다.","tpl":"{위로 문장} {곡수} | 광고 없음 · {반복} 반복재생","slots":[{"key":"위로 문장","label":"위로의 한 줄","options":["하루 끝에 듣는 힐링 발라드","지친 하루 끝, 위로가 되는 노래","마음이 편안해지는 힐링음악"],"ph":"지친 하루 끝, 위로가 되는 노래"},{"key":"곡수","label":"몇 곡","options":["6곡","10곡","15곡","30곡"],"ph":"6곡"},{"key":"반복","label":"몇 번 반복","options":["2번","3번"],"ph":"2번"}],"examples":["하루 끝에 듣는 힐링 발라드 🎶 광고 없는 감성 명곡 모음｜백지영, 성시경, 더원, 이승기, 김필","𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 𝐐𝐨𝐳𝐲 광고 없는 노래모음"],"forUs":"지친 하루 끝, 위로가 되는 노래 6곡 | 광고 없음 · 2번 반복재생","id":"T2-F3"},{"track":"T2","name":"따옴표 대사 + 수면","why":"따옴표로 들려주는 말 한마디 + 수면음악 + 시간. Music Drawing·힐링트리뮤직 포맷.","tpl":"\"{대사}\" {무드} 수면음악 · {시간}","slots":[{"key":"대사","label":"건네는 말","options":["지친 하루를 보낸 너에게..","오늘도 수고했어","잘 자요, 내일 봐요","아무 생각 말고 누워"],"ph":"지친 하루를 보낸 너에게.."},{"key":"무드","label":"어떤 위로인지","options":["마음을 위로하는","포근하게 감싸는","생각을 비우는","눈이 감기는"],"ph":"마음을 위로하는"},{"key":"시간","label":"재생 길이","options":["7시간","8시간","10시간"],"ph":"8시간"}],"examples":["\"지친 하루를 보낸 너에게..\" 마음을 위로하는 수면음악","\"In the rain\" 로맨틱한 수면음악 - 그대는 꿈이었을까.."],"forUs":"\"오늘도 수고했어\" 포근하게 감싸는 수면 발라드 · 1시간","id":"T2-F4"},{"track":"T3","name":"장소·날씨 + 장면 | 영문 시리즈","why":"장소/날씨로 시작해 장면을 한 줄, 파이프 뒤에 영문 시리즈명. JazzVintage92·Ode Studio 포맷.","tpl":"[playlist] {장소·날씨}, {장면} | {영문 시리즈}","slots":[{"key":"장소·날씨","label":"어디서","options":["눈 오는 숲속 카페","비 오는 날 미술관","파리의 작은 골목","헌책방 창가","LP바 구석 자리"],"ph":"눈 오는 숲속 카페"},{"key":"장면","label":"그 장면","options":["유리창 너머로 스며드는 휴식","커피가 식어가는 오후","조명이 따뜻하게 번지는 밤","책장을 넘기며"],"ph":"커피가 식어가는 오후"},{"key":"영문 시리즈","label":"영문 부제","options":["Winter Notes","Cozy Notes","Rainy Jazz","Snowy Night"],"ph":"Winter Notes"}],"examples":["[playlist] 눈 오는 숲속 카페, 유리창 너머로 스며드는 휴식 | JazzVintage92 · Winter Notes","| playlist | 비 오는 날 미술관에서, 재즈"],"forUs":"[playlist] 눈 오는 날 창가, 커피가 식어가는 오후 | 겨울의 온도 Vol.3","id":"T3-F1"},{"track":"T3","name":"구어체 감탄 + 장르","why":"[Playlist] + 감탄 문장 + 장르. essential;이 1,507만뷰를 만든 형식.","tpl":"[Playlist] {감탄 문장} | {장르} 플레이리스트","slots":[{"key":"감탄 문장","label":"듣고 나서 할 말","options":["아니, 이런 노래는 어떻게 아는거야??","사장님 지금 이 노래 제목 뭐예요??","이 정도면 솔직히 반칙이지","첫 곡부터 너무 좋잖아"],"ph":"아니, 이런 노래는 어떻게 아는거야??"},{"key":"장르","label":"장르/무드","options":["노래 좀 듣는 애","선곡 맛집 카페","감성 포크","트렌디한 카페"],"ph":"선곡 맛집 카페"}],"examples":["[Playlist] 아니, 이런 노래는 어떻게 아는거야?? 너무 좋자나... | 노래 좀 듣는 애 플레이리스트😎","[Playlist] 사장님 지금 이 노래 제목 뭐예요??ㅣ선곡 맛집 카페에서 들리는 BGM"],"forUs":"[Playlist] 아니, 이런 포크는 어떻게 아는거야?? | 어른의 밤 선곡 맛집","id":"T3-F2"},{"track":"T3","name":"가수명 + 장르 합성 별명","why":"가수 이름과 장르를 붙여 '재진스' 같은 별명을 만들고 시리즈로 반복한다. 재즈오빠 포맷.","tpl":"'{별명}' | {원곡자} {장르} 플리 {시리즈}","slots":[{"key":"별명","label":"합성 별명","options":["재진스","재이유","재루시카","겨울포크"],"ph":"재진스"},{"key":"원곡자","label":"원곡 가수","options":["뉴진스","아이유","요루시카","잔나비"],"ph":"뉴진스"},{"key":"장르","label":"편곡 장르","options":["재즈","보사노바","로파이","포크"],"ph":"재즈"},{"key":"시리즈","label":"시리즈 표기","options":["pt.II","pt.III","Vol.1",""],"ph":"pt.II"}],"examples":["'재진스' | 뉴진스 재즈 플리 pt.II [playlist]","'재루시카' | 요루시카 재즈편곡 플리 [playlist]"],"forUs":"'겨울포크' | 겨울의 온도 포크 플리 Vol.3","id":"T3-F3"},{"track":"T3","name":"세대·매체 상황형","why":"부모님 세대·MP3·카세트 같은 매체를 앞세워 향수를 자극한다. 원플리·naply 포맷.","tpl":"{세대·상황} {매체} 질감의 {장르} 감성","slots":[{"key":"세대·상황","label":"누구의 언제","options":["부모님의 청춘과 함께 했었던","나의 오래된","퇴근길 골목에서","수험생이던 그 시절"],"ph":"부모님의 청춘과 함께 했었던"},{"key":"매체","label":"어떤 매체","options":["낡은 LP판","카세트테이프","MP3","CD"],"ph":"낡은 LP판"},{"key":"장르","label":"음악 종류","options":["올드팝","7080 포크","2000년대 발라드","시티팝"],"ph":"7080 포크"}],"examples":["부모님의 청춘과 함께 했었던 낡은 LP판 질감의 올드팝 감성🎧","[그시절] 나의 오래된 MP3 속, 2000년대 발라드 노래모음 | 𝗣𝗟𝗔𝗬𝗟𝗜𝗦𝗧"],"forUs":"내 방 서랍 속 낡은 카세트테이프 질감의 7080 포크 감성","id":"T3-F4"},{"track":"T4","name":"질문형 한 문장","why":"곡명 대신 질문 하나만. 머무르가 3,428만뷰를 만든 형식.","tpl":"{질문 한 문장}","slots":[{"key":"질문 한 문장","label":"던지는 질문","options":["꿈꾸던 어른이 되었나요?","다들 이렇게 사는걸까","오늘도 버텨낸 너에게","어른인 척 하는 중"],"ph":"꿈꾸던 어른이 되었나요?"}],"examples":["꿈꾸던 어른이 되었나요?","오늘도 버텨낸 너에게 | 머무르 - 다들 이렇게 사는걸까"],"forUs":"서툰 어른의 계절, 잘 지내고 있나요?","id":"T4-F1"},{"track":"T4","name":"「곡명」+스토리+AI 표기","why":"「곡명」 뒤에 한 줄 스토리, 끝에 Created with AI. 유일무이 락발라드의 고정 포맷.","tpl":"「{곡명}」 {한 줄 스토리} / {채널명} Created with AI","slots":[{"key":"곡명","label":"곡 제목","options":["영원","비가 내리네","서툰 어른의 계절","겨울의 온도"],"ph":"서툰 어른의 계절"},{"key":"한 줄 스토리","label":"곡의 이야기","options":["끝나지 않을 사랑의 약속","이별의 순간, 눈물과 빗방울이 하나가 되다","어른이 되지 못한 우리에게","삼켜버린 고백과 눈물"],"ph":"어른이 되지 못한 우리에게"},{"key":"채널명","label":"채널 이름","options":["Playtune_Korea","유일무이 락발라드"],"ph":"Playtune_Korea"}],"examples":["「영원」 끝나지 않을 사랑의 약속 / 유일무이 락발라드 Created with AI","「비가 내리네」 이별의 순간, 눈물과 빗방울이 하나가 되다"],"forUs":"「서툰 어른의 계절」 어른이 되지 못한 우리에게 / Playtune_Korea Created with AI","id":"T4-F2"},{"track":"T4","name":"답가 포맷","why":"원곡 - 원곡자 (누구의 답가 ver.). playcoa가 128편을 이 형식으로 쌓았다.","tpl":"{원곡} - {원곡자} ({화자} 답가 ver.)","slots":[{"key":"원곡","label":"원곡 제목","options":["벌써 일년","눈물","꿈꾸던 어른이 되었나요?","도망가자"],"ph":"꿈꾸던 어른이 되었나요?"},{"key":"원곡자","label":"원곡 가수","options":["브라운아이즈","리쌍","머무르","MC몽"],"ph":"머무르"},{"key":"화자","label":"누구의 답가인지","options":["여자","남자","어른","새벽"],"ph":"어른"}],"examples":["벌써 일년 - 브라운아이즈 (여자 답가 ver.)","눈물 - 리쌍 (여자 답가 ver.)"],"forUs":"꿈꾸던 어른이 되었나요? - 머무르 (어른 답가 ver.)","id":"T4-F3"},{"track":"T4","name":"성과 + AI Cover","why":"조회 성과를 대괄호로 맨 앞에. 알고보니 혼비백산이 100만뷰마다 붙이는 방식.","tpl":"[{성과}] {원곡} ({AI 표기}) | {재해석 한 줄}","slots":[{"key":"성과","label":"앞에 붙일 성과","options":["300만뷰 돌파","100만뷰","구독자 신청곡","댓글 요청"],"ph":"100만뷰"},{"key":"원곡","label":"원곡과 가수","options":["사랑 참 - 장윤정","그 겨울의 찻집 - 조용필","너 떠난 후에 - 장윤정","마지막 연인 - 한혜진"],"ph":"그 겨울의 찻집 - 조용필"},{"key":"AI 표기","label":"AI 표기 방식","options":["AI Cover","AI 커버","Created with AI"],"ph":"AI Cover"},{"key":"재해석 한 줄","label":"어떻게 바꿨는지","options":["가슴을 후벼파는 남성 락발라드","트로트 명곡이 락발라드로","포크로 다시 부르면"],"ph":"포크로 다시 부르면"}],"examples":["[300만뷰 돌파] 사랑 참 - 장윤정 (AI Cover) | 가슴을 후벼파는 남성 락발라드 버전","[100만뷰] 트로트 명곡이 전설의 락발라드로 재탄생! ｜마지막 연인 (AI 커버)"],"forUs":"[100만뷰] 그 겨울의 찻집 - 조용필 (AI Cover) | 어른의 포크로 다시 부르면","id":"T4-F4"}]};
+const TRACKS_SUMMARY = "포크·인디 13 · 밤·수면 12 · 카페·재즈 13 · AI·답가 12";
+
+const $ = (s, r) => (r || document).querySelector(s);
+const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const CH = DATA.channels, ST = DATA.stats, TR = DATA.tracks, FX = DATA.formulas;
+const TRACK_COLOR = {T1:'var(--t1)', T2:'var(--t2)', T3:'var(--t3)', T4:'var(--t4)'};
+const TRACK_HEX = {T1:'#35e0a1', T2:'#7db2ff', T3:'#ffc061', T4:'#ff8aa8'};
+const byId = {}; CH.forEach(c => byId[c.id] = c);
+const trackName = id => (TR.find(t => t.id === id) || {}).name || id;
+const trackShort = id => (TR.find(t => t.id === id) || {}).short || id;
+
+/* ---------- storage ---------- */
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} },
+  keys(){ const out=[]; try { for (let i=0;i<localStorage.length;i++) out.push(localStorage.key(i)); } catch(e){} return out; }
+};
+const isFav = id => store.get('radar_fav_' + id) === '1';
+const getNote = id => store.get('radar_note_' + id) || '';
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(b => {
+  b.addEventListener('click', () => showTab(b.dataset.tab));
+});
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'sec-' + id));
+  if (id === 'channels') renderList();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ================= RADAR ================= */
+function hash(s){ let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); }
+
+function renderRadar(){
+  const g = $('#blips');
+  g.innerHTML = '';
+  const maxLog = Math.log10(Math.max(...CH.map(c => c.subs_n || 10)));
+  const minLog = Math.log10(Math.max(10, Math.min(...CH.map(c => Math.max(c.subs_n, 10)))));
+  const quad = {T1: 0, T2: 90, T3: -90, T4: 180}; // deg offset: T1 top, T2 right, T3 left, T4 bottom
+  const order = {};
+  CH.forEach(c => {
+    const ls = Math.log10(Math.max(c.subs_n || 10, 10));
+    const norm = (ls - minLog) / Math.max(0.001, (maxLog - minLog));   // 0 small .. 1 big
+    const r = 18 + (1 - norm) * 60;                                     // big closer to center
+    const h = hash(c.id);
+    const spread = 62;                                                  // degrees within quadrant
+    const a = quad[c.track] - spread/2 + (h % 1000) / 1000 * spread;
+    const rad = (a - 90) * Math.PI / 180;
+    const x = 120 + Math.cos(rad) * r, y = 120 + Math.sin(rad) * r;
+    const rad0 = Math.max(2.1, 1.6 + norm * 2.4);
+    const c1 = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c1.setAttribute('cx', x.toFixed(1)); c1.setAttribute('cy', y.toFixed(1));
+    c1.setAttribute('r', rad0.toFixed(1)); c1.setAttribute('class','blip');
+    c1.setAttribute('fill', TRACK_COLOR[c.track]); c1.setAttribute('opacity','.9');
+    const tip = document.createElementNS('http://www.w3.org/2000/svg','title');
+    tip.textContent = c.name + ' · ' + c.subs;
+    c1.appendChild(tip);
+    c1.addEventListener('click', () => openSheet(c.id));
+    g.appendChild(c1);
+  });
+  // legend
+  const lg = $('#legend'); lg.innerHTML = '';
+  TR.forEach(t => {
+    const b = el('button','lg');
+    b.innerHTML = '<i style="background:' + TRACK_COLOR[t.id] + '"></i>' + esc(t.short) + ' <span class="mono" style="opacity:.6">' + ST.by_track[t.id] + '</span>';
+    b.addEventListener('click', () => { filter.track = t.id; filter.favOnly = false; syncFilters(); showTab('channels'); });
+    lg.appendChild(b);
+  });
+  $('#radarScale').textContent = 'R=구독 규모';
+}
+
+function renderStats(){
+  const mix = ST.mix;
+  $('#nums').innerHTML = [
+    [ST.n_channels, '채널', '실측 조사'],
+    [ST.n_titles, '제목', '실제 영상 제목'],
+    [mix['정보형'] + '%', '정보형', '곡수·시간 명시'],
+    [mix['구어체'] + '%', '구어체', '말투로 승부']
+  ].map(([v,u,d]) => '<div class="card num"><b>' + esc(String(v)).replace(/(%|명)$/,'<i>$1</i>') + '</b><span>' + esc(u||d) + ' · ' + esc(d) + '</span></div>').join('');
+
+  const order = ['구어체','감정·장면','정보형','나열·기타'];
+  const colors = {구어체:'var(--acc)', '감정·장면':'var(--t2)', '정보형':'var(--amber)', '나열·기타':'var(--dim)'};
+  $('#mixbar').innerHTML = order.map(k => {
+    const v = mix[k] || 0;
+    return '<div style="flex:' + v + ' 1 0;background:' + colors[k] + '"><span>' + v + '%</span></div>';
+  }).join('');
+  $('#mixlegend').innerHTML = order.map(k => '<span><i style="background:' + colors[k] + '"></i>' + esc(k) + ' ' + (mix[k]||0) + '%</span>').join('');
+  $('#lenMean').textContent = ST.len_mean + '자';
+  $('#lenMedian').textContent = ST.len_median + '자';
+  $('#pctPl').textContent = ST.pct_playlist + '%';
+  $('#pctPipe').textContent = ST.pct_pipe + '%';
+  $('#pctEn').textContent = ST.pct_english + '%';
+
+  const rows = TR.map(t => {
+    const p = ST.per_track[t.id] || {mix:{}};
+    return '<tr><td>' + esc(t.short) + '<div style="font-size:10px;color:var(--dim)">' + ST.by_track[t.id] + '곳</div></td>' +
+      '<td>' + (p.len_mean||'-') + '자</td>' +
+      '<td>' + ((p.mix||{})['구어체']||0) + '%</td>' +
+      '<td>' + ((p.mix||{})['정보형']||0) + '%</td>' +
+      '<td>' + (p.pct_playlist||0) + '%</td>' +
+      '<td>' + (p.pct_emoji||0) + '%</td></tr>';
+  }).join('');
+  $('#trackTable').innerHTML = '<thead><tr><th>트랙</th><th>길이</th><th>구어체</th><th>정보형</th><th>Playlist</th><th>이모지</th></tr></thead><tbody>' + rows + '</tbody>';
+
+  const kw = $('#kwblocks'); kw.innerHTML = '';
+  Object.keys(ST.keywords).forEach(cat => {
+    const box = el('div','kwgroup');
+    box.appendChild(el('div','gl', esc(cat)));
+    const chips = el('div','chips');
+    (ST.keywords[cat] || []).forEach(k => {
+      const b = el('button','chip', esc(k.w) + ' <span class="c">' + k.n + '</span>');
+      b.addEventListener('click', () => { filter.track='ALL'; filter.favOnly=false; filter.query=k.w; $('#q').value=k.w; syncFilters(); showTab('channels'); });
+      chips.appendChild(b);
+    });
+    box.appendChild(chips); kw.appendChild(box);
+  });
+
+  const info = mix['정보형'], talk = mix['구어체'], pl = ST.pct_playlist;
+  $('#findings').innerHTML = [
+    ['01', '상위권은 곡수·시간을 지운다', '실측 ' + ST.n_titles + '개 제목 중 곡수·시간을 넣은 정보형은 ' + info + '%뿐. 평균 ' + ST.len_mean + '자, 중앙값 ' + ST.len_median + '자로 짧게 간다. 대신 감정·장면 묘사(' + (mix['감정·장면']||0) + '%)와 구어체(' + talk + '%)로 클릭을 만든다.'],
+    ['02', '트랙마다 문법이 다르다', '밤·수면 트랙은 정보형이 ' + ((ST.per_track.T2.mix||{})['정보형']||0) + '%로 가장 높고, 카페·재즈 트랙은 [Playlist] 표기가 ' + (ST.per_track.T3.pct_playlist||0) + '%로 압도적. 포크·인디는 구어체(' + ((ST.per_track.T1.mix||{})['구어체']||0) + '%)와 가수명 나열이 주력이다.'],
+    ['03', 'AI는 숨기지 않고 표기한다', 'AI 트랙 ' + ST.by_track.T4 + '곳의 제목에 AI·Cover·답가 같은 표기가 반복된다. 「곡명」 + 한 줄 스토리 + Created with AI 조합이 가장 규격화된 포맷이다.'],
+    ['04', '제목은 ' + ST.len_mean + '자 안팎이 기본', '영문 병기 ' + ST.pct_english + '%, 이모지 ' + ST.pct_emoji + '%. 파이프(|·ㅣ)로 앞뒤를 나누는 습관이 ' + ST.pct_pipe + '% — 한 줄 요약 + 한 줄 정보 구조로 읽힌다.']
+  ].map(([i,t,d]) => '<div class="card f"><span class="idx">' + i + '</span><div><b>' + esc(t) + '</b><p>' + esc(d) + '</p></div></div>').join('');
+}
+
+/* ================= FORMULAS ================= */
+let curTrack = 'T1', curFx = null, curVals = {};
+
+function renderFxTracks(){
+  const w = $('#fxTracks'); w.innerHTML = '';
+  TR.forEach(t => {
+    const b = el('button','chip' + (curTrack === t.id ? ' on' : ''), esc(t.short) + ' <span class="c">' + ST.by_track[t.id] + '</span>');
+    b.addEventListener('click', () => { curTrack = t.id; curFx = null; curVals = {}; $('#composer').style.display='none'; renderFxTracks(); renderFxList(); });
+    w.appendChild(b);
+  });
+}
+
+function renderFxList(){
+  const w = $('#fxList'); w.innerHTML = '';
+  const t = TR.find(x => x.id === curTrack);
+  const head = el('div','card pad');
+  head.style.marginBottom = '10px';
+  head.innerHTML = '<div class="mono" style="font-size:10px;color:var(--acc);letter-spacing:.12em">TRACK ' + curTrack + '</div>' +
+    '<div style="font-weight:700;font-size:14.5px;margin-top:3px">' + esc(t.name) + '</div>' +
+    '<div style="font-size:12px;color:var(--dim);margin-top:3px">' + esc(t.desc) + ' · 제목 ' + (ST.per_track[curTrack].n) + '개 표본</div>';
+  w.appendChild(head);
+
+  FX.filter(f => f.track === curTrack).forEach(f => {
+    const card = el('div','card fx' + (curFx === f.id ? ' open' : ''));
+    const body = el('div','fx-body');
+    body.innerHTML = '<div class="tpl">' + esc(f.tpl) + '</div>' +
+      '<div class="ex">실제 예 · ' + f.examples.map(e => '“' + esc(e) + '”').join(' / ') + '</div>';
+    const mk = el('button','btn primary', '이 공식으로 만들기');
+    mk.style.marginTop = '11px';
+    mk.addEventListener('click', (ev) => { ev.stopPropagation(); openComposer(f); });
+    body.appendChild(mk);
+
+    const hd = el('div','fx-head');
+    hd.setAttribute('role','button'); hd.tabIndex = 0;
+    hd.innerHTML = '<div class="b"><div class="name">' + esc(f.name) + '</div><div class="why">' + esc(f.why) + '</div></div>' +
+      '<div class="hdact"><button class="btn sm primary mk" type="button">만들기</button><span class="caret">' + (curFx === f.id ? '−' : '+') + '</span></div>';
+    const toggle = () => {
+      const open = card.classList.toggle('open');
+      hd.querySelector('.caret').textContent = open ? '−' : '+';
+    };
+    hd.querySelector('.mk').addEventListener('click', (ev) => { ev.stopPropagation(); openComposer(f); });
+    hd.addEventListener('click', toggle);
+    hd.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    card.appendChild(hd); card.appendChild(body);
+    w.appendChild(card);
+  });
+}
+
+function openComposer(f){
+  curFx = f; curVals = {};
+  renderFxList();
+  $('#composerFx').textContent = f.name + ' · ' + f.tpl;
+  const box = $('#slots'); box.innerHTML = '';
+  const defs = f.slots;
+  defs.forEach((s, i) => {
+    const d = el('div','slot');
+    d.innerHTML = '<div class="lb"><span>' + esc(s.label) + '</span><em>{' + esc(s.key) + '}</em></div>';
+    const inp = el('input');
+    inp.type = 'text'; inp.placeholder = s.ph || s.options[0];
+    inp.value = '';
+    inp.setAttribute('aria-label', s.label);
+    inp.addEventListener('input', () => { curVals[s.key] = inp.value; compose(); });
+    const chips = el('div','chips');
+    s.options.forEach(o => {
+      const b = el('button','chip', esc(o));
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        inp.value = o; curVals[s.key] = o; compose();
+        chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+      });
+      chips.appendChild(b);
+    });
+    d.appendChild(inp); d.appendChild(chips);
+    box.appendChild(d);
+  });
+  $('#composer').style.display = 'block';
+  compose(true);
+  $('#composer').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function pick(list, seed){
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function buildTitle(f, vals){
+  let s = f.tpl;
+  f.slots.forEach(sl => {
+    let v = (vals[sl.key] || '').trim();
+    if (!v) v = sl.options[0];
+    s = s.split('{' + sl.key + '}').join(v);
+  });
+  return s.replace(/\s{2,}/g, ' ').trim();
+}
+
+function compose(init){
+  if (!curFx) return;
+  if (init){
+    // fill each slot with a random real option as a starting point
+    curVals = {};
+    curFx.slots.forEach(s => { curVals[s.key] = pick(s.options); });
+    const inputs = document.querySelectorAll('#slots .slot');
+    inputs.forEach((d, i) => {
+      const sl = curFx.slots[i];
+      const inp = d.querySelector('input');
+      inp.value = curVals[sl.key];
+      d.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.textContent.trim() === curVals[sl.key]));
+    });
+  }
+  const title = buildTitle(curFx, curVals);
+  $('#previewT').textContent = title;
+  const L = title.length;
+  const lenEl = $('#previewLen');
+  lenEl.textContent = L + '자 · 권장 35~55자';
+  lenEl.classList.toggle('bad', L < 24 || L > 60);
+  window.__title = title;
+}
+
+$('#btnRoll').addEventListener('click', () => compose(true));
+function copyText(t){
+  // 폰 화면에는 클립보드 API가 없으므로, 선택 후 execCommand로 시도하고
+  // 막히면 직접 선택해 복사할 수 있는 상자를 연다(호출부에서 처리).
+  let ok = false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 9999);
+    ok = document.execCommand('copy'); document.body.removeChild(ta);
+  } catch(e){ ok = false; }
+  return ok;
+}
+$('#btnCopy').addEventListener('click', () => {
+  const t = window.__title || $('#previewT').textContent;
+  const ok = copyText(t);
+  const fb = $('#copyFallback');
+  if (ok){ fb.style.display = 'none'; toast('제목을 복사했어요'); return; }
+  // 폰에서는 자동 복사가 막혀 있어 직접 선택해 복사하는 상자를 연다
+  fb.style.display = 'block';
+  const area = $('#copyArea');
+  area.value = t;
+  area.focus(); area.setSelectionRange(0, t.length);
+  toast('아래 상자를 길게 눌러 복사하세요');
+});
+
+/* ---------- drafts ---------- */
+function draftKeys(){
+  return store.keys().filter(k => /^radar_draft_\d+$/.test(k)).map(k => [k, parseInt(k.split('_').pop(), 10)]).sort((a,b) => b[1]-a[1]);
+}
+$('#btnDraft').addEventListener('click', () => {
+  const t = window.__title || $('#previewT').textContent;
+  if (!t || t === '—') return;
+  const ks = draftKeys();
+  const n = (ks.length ? ks[0][1] : 0) + 1;
+  const ok = store.set('radar_draft_' + n, JSON.stringify({title:t, track:curTrack, fx:curFx ? curFx.name : '', ts:Date.now()}));
+  toast(ok ? '초안 ' + n + '번으로 저장했어요' : '저장 공간이 부족해 저장하지 못했어요');
+  renderDrafts();
+});
+
+function renderDrafts(){
+  const w = $('#drafts'); w.innerHTML = '';
+  const ks = draftKeys();
+  if (!ks.length){ w.innerHTML = '<p class="empty" style="padding:14px 0">아직 저장한 초안이 없어요. 공식에서 제목을 만들고 [초안 저장]을 눌러 보세요.</p>'; return; }
+  ks.forEach(([k, n]) => {
+    let d = {}; try { d = JSON.parse(store.get(k) || '{}'); } catch(e){}
+    const row = el('div','draft');
+    const dt = el('div','dt');
+    dt.innerHTML = '<div>' + esc(d.title || '') + '</div><div class="dk">' + esc(trackName(d.track)) + ' · ' + esc(d.fx || '') + '</div>';
+    const da = el('div','da');
+    const cp = el('button','btn sm','복사');
+    cp.addEventListener('click', () => {
+      const ok = copyText(d.title);
+      toast(ok ? '복사했어요' : '제목을 길게 눌러 복사하세요');
+    });
+    const del = el('button','btn sm','삭제');
+    del.addEventListener('click', () => {
+      if (del.dataset.armed === '1'){ store.del(k); renderDrafts(); toast('초안을 지웠어요'); }
+      else { del.dataset.armed = '1'; del.textContent = '정말 삭제'; setTimeout(() => { if (del.dataset.armed !== '1') return; del.dataset.armed=''; del.textContent='삭제'; }, 2600); }
+    });
+    da.appendChild(cp); da.appendChild(del);
+    row.appendChild(dt); row.appendChild(da);
+    w.appendChild(row);
+  });
+}
+
+/* ================= CHANNELS ================= */
+const filter = { track:'ALL', query:'', favOnly:false, sort:'subs' };
+
+function syncFilters(){
+  const w = $('#filters'); w.innerHTML = '';
+  const all = el('button','chip' + (filter.track === 'ALL' ? ' on' : ''), '전체 <span class="c">' + CH.length + '</span>');
+  all.addEventListener('click', () => { filter.track = 'ALL'; syncFilters(); renderList(); });
+  w.appendChild(all);
+  TR.forEach(t => {
+    const b = el('button','chip' + (filter.track === t.id ? ' on' : ''), esc(t.short) + ' <span class="c">' + ST.by_track[t.id] + '</span>');
+    b.addEventListener('click', () => { filter.track = t.id; syncFilters(); renderList(); });
+    w.appendChild(b);
+  });
+  $('#favOnly').classList.toggle('on', filter.favOnly);
+}
+
+function match(c, q){
+  if (!q) return true;
+  const hay = [c.name, c.handle, c.one, (c.tags||[]).join(' '), c.videos.map(v => v.t).join(' ')].join(' ').toLowerCase();
+  return hay.indexOf(q.toLowerCase()) >= 0;
+}
+
+function renderList(){
+  const q = ($('#q').value || '').trim();
+  filter.query = q;
+  let arr = CH.filter(c =>
+    (filter.track === 'ALL' || c.track === filter.track) &&
+    (!filter.favOnly || isFav(c.id)) &&
+    match(c, q));
+  const s = $('#sort').value;
+  arr.sort((a,b) => s === 'name' ? a.name.localeCompare(b.name, 'ko') : (s === 'subs_asc' ? a.subs_n - b.subs_n : b.subs_n - a.subs_n));
+  $('#cnt').textContent = arr.length + '/' + CH.length;
+  const w = $('#list'); w.innerHTML = '';
+  if (!arr.length){ w.innerHTML = '<div class="card empty">조건에 맞는 채널이 없어요. 검색어나 트랙을 바꿔 보세요.</div>'; return; }
+  arr.forEach(c => {
+    const it = el('div','item');
+    it.setAttribute('role','button'); it.tabIndex = 0;
+    const rail = el('div','rail'); rail.style.background = TRACK_COLOR[c.track];
+    const body = el('div','body');
+    body.innerHTML = '<div class="nm"><span>' + esc(c.name) + '</span></div>' +
+      '<div class="subs">' + esc(c.subs) + ' · ' + esc(trackShort(c.track)) + '</div>' +
+      '<div class="one">' + esc(c.one) + '</div>' +
+      '<div class="tags">' + c.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>';
+    const right = el('div','right');
+    const st = el('button','star' + (isFav(c.id) ? ' on' : ''), isFav(c.id) ? '★' : '☆');
+    st.setAttribute('aria-label','벤치마킹 찜');
+    st.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (isFav(c.id)){ store.del('radar_fav_' + c.id); st.classList.remove('on'); st.textContent = '☆'; toast('찜을 해제했어요'); }
+      else { store.set('radar_fav_' + c.id, '1'); st.classList.add('on'); st.textContent = '★'; toast('벤치마킹 찜에 담았어요'); }
+      if (filter.favOnly) renderList();
+    });
+    right.appendChild(st);
+    if (getNote(c.id)) right.appendChild(el('span','notemark','MEMO'));
+    it.appendChild(rail); it.appendChild(body); it.appendChild(right);
+    it.addEventListener('click', () => openSheet(c.id));
+    it.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(c.id); } });
+    w.appendChild(it);
+  });
+}
+
+$('#q').addEventListener('input', renderList);
+$('#sort').addEventListener('change', renderList);
+$('#favOnly').addEventListener('click', () => { filter.favOnly = !filter.favOnly; syncFilters(); renderList(); });
+
+/* ---------- sheet ---------- */
+let noteTimer;
+function openSheet(id){
+  const c = byId[id];
+  if (!c) return;
+  $('#shTitle').textContent = c.name;
+  $('#shMeta').innerHTML = '<span>' + esc(c.subs) + '</span><span>' + esc(c.handle || '') + '</span>' +
+    (c.videos_n ? '<span>영상 ' + c.videos_n + '개</span>' : '') + '<span style="color:' + TRACK_COLOR[c.track] + '">' + esc(trackShort(c.track)) + '</span>';
+  const body = $('#shBody'); body.innerHTML = '';
+
+  const top = el('div', 'toprow');
+  top.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px';
+  const favB = el('button','btn sm' + (isFav(id) ? ' primary' : ''), isFav(id) ? '★ 찜함' : '☆ 벤치마킹 찜');
+  favB.addEventListener('click', () => {
+    if (isFav(id)){ store.del('radar_fav_' + id); favB.textContent = '☆ 벤치마킹 찜'; favB.classList.remove('primary'); toast('찜을 해제했어요'); }
+    else { store.set('radar_fav_' + id, '1'); favB.textContent = '★ 찜함'; favB.classList.add('primary'); toast('찜에 담았어요'); }
+    renderList();
+  });
+  const link = el('a','btn sm','유튜브 열기 ↗');
+  link.href = c.url; link.target = '_blank'; link.rel = 'noopener';
+  link.style.textDecoration = 'none';
+  top.appendChild(favB); top.appendChild(link);
+  body.appendChild(top);
+
+  if (c.one){
+    const p = el('p','');
+    p.style.cssText = 'margin:0 0 10px;font-size:13px;color:var(--ink2);line-height:1.6';
+    p.textContent = c.one;
+    body.appendChild(p);
+  }
+  const tg = el('div','chips');
+  tg.style.marginBottom = '8px';
+  c.tags.forEach(t => tg.appendChild(el('span','tag', esc(t))));
+  body.appendChild(tg);
+  if (c.note){
+    const n = el('p','');
+    n.style.cssText = 'margin:8px 0 0;font-size:11.5px;color:var(--acc);line-height:1.6';
+    n.textContent = '▸ ' + c.note;
+    body.appendChild(n);
+  }
+
+  const h = el('div','sec-title');
+  h.style.margin = '16px 0 4px';
+  h.innerHTML = '<span class="k">TOP VIDEOS</span><h2>실제 인기 영상</h2><span class="rule"></span>';
+  body.appendChild(h);
+
+  c.videos.forEach(v => {
+    const a = el('a','vid');
+    a.href = v.id ? 'https://www.youtube.com/watch?v=' + v.id : c.url;
+    a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = '<div class="vt">' + esc(v.t) + '</div>' +
+      '<div class="vm"><span class="v">' + esc(v.v) + '</span>' + (v.dur ? '<span>' + esc(v.dur) + '</span>' : '') + (v.p ? '<span>' + esc(v.p) + '</span>' : '') + '<span>열기 ↗</span></div>';
+    body.appendChild(a);
+  });
+
+  const note = el('div','note');
+  note.innerHTML = '<label for="memo">한 줄 메모</label>';
+  const ta = el('textarea');
+  ta.id = 'memo'; ta.value = getNote(id);
+  ta.placeholder = '이 채널에서 가져올 것 (예: 제목에 계절 먼저, 가수 3명 •••)';
+  const sv = el('div','saved');
+  ta.addEventListener('input', () => {
+    clearTimeout(noteTimer);
+    sv.textContent = '입력 중…';
+    noteTimer = setTimeout(() => {
+      const v = ta.value;
+      if (v.trim()) store.set('radar_note_' + id, v); else store.del('radar_note_' + id);
+      sv.textContent = v.trim() ? '저장됨' : '메모를 지웠어요';
+      renderList();
+      setTimeout(() => { sv.textContent = ''; }, 1600);
+    }, 500);
+  });
+  note.appendChild(ta); note.appendChild(sv);
+  body.appendChild(note);
+
+  $('#sheetBg').classList.add('on');
+  $('#sheet').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){
+  $('#sheetBg').classList.remove('on');
+  $('#sheet').classList.remove('on');
+  document.body.style.overflow = '';
+}
+$('#shClose').addEventListener('click', closeSheet);
+$('#sheetBg').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* ================= boot ================= */
+renderRadar();
+renderStats();
+renderFxTracks();
+renderFxList();
+renderDrafts();
+syncFilters();
+renderList();
+$('#footNote').textContent = ST.n_channels + ' CH · ' + ST.n_titles + ' TITLES · ' + TRACKS_SUMMARY;
+</script>
+</body>
+</html>
