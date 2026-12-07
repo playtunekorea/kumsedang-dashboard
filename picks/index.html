@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘의 단타">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="오늘의 단타">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="전 종목 장마감 스캔 기반 오늘의 단타 TOP 10 · 매일 갱신">
+<title>오늘의 단타 TOP 10</title>
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --panel:#fffdf7;
+    --panel-2:#f7f3ea;
+    --ink:#16181c;
+    --ink-2:#5d6169;
+    --ink-3:#8b8f97;
+    --line:#ddd6c8;
+    --line-2:#eae4d7;
+    --up:#c0272d;
+    --up-bg:#f6dedd;
+    --down:#1c56ad;
+    --down-bg:#dee7f6;
+    --accent:#0d6f63;
+    --gold:#a97b06;
+    --chip:#eee8db;
+    --warn:#a2500a;
+    --warn-bg:#f7e6d2;
+    --shadow:0 1px 0 rgba(22,24,28,.03), 0 6px 18px -14px rgba(22,24,28,.5);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1115;
+      --panel:#171a20;
+      --panel-2:#1c2027;
+      --ink:#eceef2;
+      --ink-2:#a3aab6;
+      --ink-3:#767e8c;
+      --line:#2b313a;
+      --line-2:#232830;
+      --up:#ff6f6f;
+      --up-bg:#3a1d20;
+      --down:#79adff;
+      --down-bg:#1b2a42;
+      --accent:#54d3c4;
+      --gold:#e7bb4e;
+      --chip:#242a33;
+      --warn:#f0a763;
+      --warn-bg:#3a2a19;
+      --shadow:0 1px 0 rgba(0,0,0,.5), 0 8px 20px -16px #000;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 14px calc(30px + env(safe-area-inset-bottom))}
+
+  /* ---------- masthead ---------- */
+  header.top{padding:18px 0 0}
+  .desk{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-family:"JetBrains Mono",ui-monospace,monospace;
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-3);border-bottom:1px solid var(--ink);padding-bottom:6px;
+  }
+  .desk .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:1px}
+  h1{
+    font-family:"Do Hyeon",Pretendard,sans-serif;
+    font-weight:400;font-size:34px;line-height:1.12;letter-spacing:-.01em;
+    margin:14px 0 4px;
+  }
+  h1 .num{color:var(--up)}
+  .kicker{color:var(--ink-2);font-size:12.5px;margin:0}
+  .kicker b{color:var(--ink);font-weight:600}
+
+  .stampline{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;
+    font-size:11.5px;color:var(--ink-2);
+  }
+  .stampline span{display:flex;align-items:center;gap:6px}
+  .stampline em{font-style:normal;font-size:10.5px;color:var(--ink-3);margin-right:-2px}
+  .stampline b{color:var(--ink);font-weight:600;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+
+  /* ---------- index strip ---------- */
+  .strip{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;
+    background:var(--line);border:1px solid var(--line);
+    margin-top:14px;
+  }
+  .cell{background:var(--panel);padding:10px 11px}
+  .cell .lbl{font-size:10px;letter-spacing:.08em;color:var(--ink-3);font-family:"JetBrains Mono",monospace}
+  .valrow{display:flex;align-items:baseline;justify-content:space-between;gap:7px;margin-top:2px}
+  .cell .val{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:18px;font-weight:700;letter-spacing:-.03em}
+  .cell .chg{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;white-space:nowrap}
+  .cell .sub{font-size:10.5px;color:var(--ink-3);margin-top:1px}
+  .up{color:var(--up)}
+  .down{color:var(--down)}
+  .flat{color:var(--ink-2)}
+
+  .oneline{
+    margin-top:10px;padding:10px 12px;
+    background:var(--panel-2);border-left:3px solid var(--accent);
+    font-size:12.5px;color:var(--ink);line-height:1.55;
+  }
+  .oneline b{font-weight:700}
+  .oneline .lede{display:block}
+  .oneline .sub{display:block;margin-top:2px;color:var(--ink-2);font-size:12px}
+
+  /* ---------- tabs ---------- */
+  .tabbar{
+    position:sticky;top:0;z-index:30;margin-top:14px;
+    background:var(--bg);border-bottom:1px solid var(--line);
+    padding:2px 0 0;
+  }
+  .tabs{
+    display:flex;gap:2px;min-width:0;overflow-x:auto;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;appearance:none;border:0;background:transparent;cursor:pointer;
+    font-family:Pretendard,sans-serif;font-size:13px;font-weight:600;color:var(--ink-3);
+    padding:10px 12px;border-bottom:2px solid transparent;margin-bottom:-1px;
+    display:flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .tab .n{
+    font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;
+    background:var(--chip);color:var(--ink-2);border-radius:9px;padding:1px 5px;
+  }
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--up)}
+  .tab[aria-selected="true"] .n{background:var(--up-bg);color:var(--up)}
+
+  /* ---------- groups ---------- */
+  .group{
+    display:flex;align-items:baseline;gap:8px;margin:22px 0 8px;
+    border-bottom:1px solid var(--ink);padding-bottom:5px;
+  }
+  .group h2{
+    font-family:"Do Hyeon",Pretendard,sans-serif;font-weight:400;font-size:17px;margin:0;letter-spacing:.01em;
+  }
+  .group .mk{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;color:var(--up)}
+  .group em{font-style:normal;font-size:11px;color:var(--ink-3);margin-left:auto}
+
+  .cards{display:grid;grid-template-columns:1fr;gap:11px}
+  @media (min-width:780px){ .cards{grid-template-columns:1fr 1fr;gap:14px} }
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--panel);border:1px solid var(--line);
+    padding:13px 13px 11px;position:relative;min-width:0;box-shadow:var(--shadow);
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--up);opacity:.85;
+  }
+  .card.closing::before{background:var(--gold)}
+  .card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .ident{display:flex;gap:9px;min-width:0}
+  .rank{
+    font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--ink-3);
+    border:1px solid var(--line);padding:1px 4px;height:19px;line-height:16px;flex:0 0 auto;
+  }
+  .nm{min-width:0}
+  .nm h3{
+    font-size:16.5px;font-weight:700;margin:0;line-height:1.2;letter-spacing:-.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .nm p{
+    margin:2px 0 0;font-family:"JetBrains Mono",monospace;font-size:10px;
+    color:var(--ink-3);letter-spacing:.04em;
+  }
+  .quote{text-align:right;flex:0 0 auto}
+  .quote strong{
+    display:block;font-family:"JetBrains Mono",ui-monospace,monospace;
+    font-size:17px;font-weight:700;letter-spacing:-.03em;line-height:1.15;
+  }
+  .quote .chg{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:600}
+
+  .badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+  .strat{
+    font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:2px;
+    background:var(--up-bg);color:var(--up);letter-spacing:.02em;
+  }
+  .card.closing .strat{background:var(--warn-bg);color:var(--warn)}
+  .chip{
+    font-size:10.5px;padding:2px 6px;border-radius:2px;background:var(--chip);color:var(--ink-2);
+    white-space:nowrap;
+  }
+  .chip.flag{background:var(--warn-bg);color:var(--warn);font-weight:600}
+
+  /* ---------- risk / reward ruler ---------- */
+  .rr{margin-top:11px;padding-top:9px;border-top:1px dashed var(--line)}
+  .rr-head{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;color:var(--ink-3)}
+  .rr-head b{
+    font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);letter-spacing:.02em;
+  }
+  .rr-bar{
+    position:relative;display:flex;height:7px;margin:6px 0 5px;border-radius:1px;overflow:hidden;
+  }
+  .rr-bar .seg{display:block;height:100%}
+  .rr-bar .loss{background:var(--down);opacity:.55}
+  .rr-bar .gain{background:var(--up);opacity:.75}
+  .rr-bar .pin{
+    position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);transform:translateX(-1px);
+  }
+  .rr-foot{display:flex;justify-content:space-between;gap:8px;font-size:10.5px}
+  .rr-foot span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+  .rr-foot span.hi{justify-content:flex-end}
+  .rr-foot em{font-style:normal;font-size:9.5px;letter-spacing:.06em;color:var(--ink-3)}
+  .rr-foot b{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700}
+  .rr-foot u{text-decoration:none;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3)}
+
+  /* ---------- why ---------- */
+  .why{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:12px;line-height:1.5}
+  .why dt{
+    font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.06em;
+    color:var(--ink-3);padding-top:3px;text-align:right;
+  }
+  .why dd{margin:0;color:var(--ink-2)}
+  .why dd.care{color:var(--warn)}
+  .why dd b{color:var(--ink);font-weight:600}
+
+  /* ---------- actions ---------- */
+  .actions{display:flex;gap:7px;margin-top:11px;align-items:stretch}
+  .star{
+    flex:0 0 auto;appearance:none;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--ink-3);
+    font-family:Pretendard,sans-serif;font-size:11.5px;font-weight:600;
+    padding:0 9px;border-radius:2px;display:flex;align-items:center;gap:4px;min-height:34px;
+  }
+  .star .s{font-size:13px;line-height:1}
+  .star[aria-pressed="true"]{
+    border-color:var(--gold);background:transparent;color:var(--gold);
+  }
+  .memo{
+    flex:1 1 auto;min-width:0;font-family:Pretendard,sans-serif;font-size:12px;
+    padding:8px 9px;border:1px solid var(--line);border-radius:2px;
+    background:var(--panel-2);color:var(--ink);min-height:34px;
+  }
+  .memo::placeholder{color:var(--ink-3);opacity:.8}
+  .memo:focus{outline:none;border-color:var(--accent);background:var(--panel)}
+
+  /* ---------- news ---------- */
+  .news{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:780px){ .news{grid-template-columns:1fr 1fr} }
+  .newscard{
+    background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--ink);
+    padding:12px 13px;min-width:0;
+  }
+  .newshead{display:flex;gap:8px;align-items:baseline}
+  .newshead .idx{
+    font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;color:var(--up);flex:0 0 auto;
+  }
+  .newscard h3{
+    font-size:13.5px;font-weight:700;margin:0;line-height:1.4;letter-spacing:-.01em;
+  }
+  .newscard p{margin:6px 0 0;font-size:12px;color:var(--ink-2);line-height:1.55}
+  .newsfoot{
+    display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;
+    margin-top:9px;padding-top:7px;border-top:1px dashed var(--line);
+    font-size:10px;color:var(--ink-3);
+  }
+  .sector{
+    background:var(--chip);color:var(--ink-2);padding:2px 6px;border-radius:2px;font-size:10px;
+  }
+  .newsfoot .src{font-family:"JetBrains Mono",monospace;letter-spacing:.02em}
+
+  .feednote{
+    margin:12px 0 0;font-size:11px;color:var(--ink-3);line-height:1.6;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:26px;padding-top:12px;border-top:1px solid var(--line);
+    font-size:10.5px;color:var(--ink-3);line-height:1.65;
+  }
+  footer b{color:var(--ink-2);font-weight:600}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="desk">
+      <span><span class="dot"></span>Trading desk · daily blotter</span>
+      <span id="deskDate" class="mono">2026.12.07</span>
+    </div>
+    <h1>오늘의 단타 <span class="num">TOP 10</span></h1>
+    <p class="kicker" id="kicker"></p>
+    <div class="stampline" id="stamp"></div>
+    <div class="strip" id="strip"></div>
+    <div class="oneline" id="oneline"></div>
+  </header>
+
+  <nav class="tabbar">
+    <div class="tabs" id="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="all" aria-selected="true">전체 <span class="n" id="nAll">10</span></button>
+      <button class="tab" role="tab" data-tab="kospi" aria-selected="false">코스피 <span class="n" id="nK">5</span></button>
+      <button class="tab" role="tab" data-tab="kosdaq" aria-selected="false">코스닥 <span class="n" id="nQ">5</span></button>
+      <button class="tab" role="tab" data-tab="news" aria-selected="false">장세 뉴스 <span class="n" id="nN">6</span></button>
+    </div>
+  </nav>
+
+  <main id="view"></main>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     기본 데이터 — 2026-12-07 장마감 스캔 (kumsedang-dashboard/stock/data.json)
+     스케줄러가 localStorage['daily_payload_v1'] 에 같은 스키마의 JSON을
+     밀어 넣으면 그 값이 우선한다. (이 키에 기본값을 덮어쓰지 않는다)
+     ========================================================= */
+  var DEFAULT_PAYLOAD = {
+    v: 1,
+    tradeDate: "2026-12-07",
+    tradeDateLabel: "2026.12.07 (월)",
+    sessionLabel: "2026.12.08 (화)",
+    scannedAt: "2026-12-07 15:43",
+    universe: 2541,
+    signalStocks: 76,
+    signals: 104,
+    indices: [
+      { name: "코스피", price: 5223.94, chg: -0.34 },
+      { name: "코스닥", price: 707.27, chg: -0.58 }
+    ],
+    tape: [
+      { k: "코스피 거래대금", v: "15.1조" },
+      { k: "코스닥 거래대금", v: "6.8조" },
+      { k: "원/달러", v: "1,313.9" }
+    ],
+    flow: "외국인 -5,863억 · 기관 -3,040억 순매도 (코스피)",
+    headline: "지수는 약보합, 수급은 <b>보안·지주사·비철금속</b>으로만 쏠렸다",
+    picks: [
+      /* ---------------- KOSPI ---------------- */
+      {
+        code: "018260", name: "삼성에스디에스", market: "KOSPI",
+        price: 262000, chg: 10.08, strategy: "closing",
+        signals: ["Teddy 종합식", "종가매매", "거래량 3.7배"],
+        value: 3447, valueRank: 8, closePct: null,
+        target: 272480, stop: 254140, targetPct: 4.0, stopPct: -3.0,
+        rule: "익일 시초~오전 +3~5% 분할 매도 / -3% 손절",
+        tech: "20일선 위에서 <b>+10.08%</b> 마감, 10봉 신고가 경신 — 5일선이 20일선을 웃도는 단기 상승 전환.",
+        flow: "거래대금 <b>3,447억(전체 8위)</b> · 거래량 3.7배 · 기관 순매수 2위(304억) · OBV 양호.",
+        caution: "스토캐스틱 과열, PQC 기대 선반영 — 시초 갭 상승 시 절반 익절부터."
+      },
+      {
+        code: "011200", name: "HMM", market: "KOSPI",
+        price: 24500, chg: 4.93, strategy: "intraday",
+        signals: ["장중돌파", "정배열", "고가 91% 마감"],
+        value: 526, valueRank: 61, closePct: 91,
+        target: 25925, stop: 23788, targetPct: 5.8, stopPct: -2.9,
+        rule: "ATR 1:2 · 20일선 지지 확인 후 진입",
+        tech: "5·20·60·120일선 <b>정배열</b> 위에서 장중 돌파, 고가 대비 91%로 마감해 상승분 유지.",
+        flow: "거래대금 526억(61위) · OBV 양호 · MACD 0선 위 — 추세 지속형 수급.",
+        caution: "ATR 손절폭 -2.9%로 짧음 — 눌림 진입이 유리. 스토캐스틱 과열."
+      },
+      {
+        code: "089590", name: "제주항공", market: "KOSPI",
+        price: 9440, chg: 13.73, strategy: "intraday",
+        signals: ["장중돌파", "정배열", "고가 95% 마감"],
+        value: 287, valueRank: 114, closePct: 95,
+        target: 10937, stop: 8691, targetPct: 15.9, stopPct: -7.9,
+        rule: "ATR 1:2 · 밴드 상단 안착 확인 후 진입",
+        tech: "볼린저 밴드 수렴(바닥권) 뒤 상방 이탈 + 정배열, 고가 대비 <b>95%</b> 마감.",
+        flow: "거래대금 287억(114위) · OBV 양호 · MACD 0선 위.",
+        caution: "하루 +13.7% 급등, 손절폭 -7.9%로 변동성 큼 — 절반 비중으로만."
+      },
+      {
+        code: "003550", name: "LG", market: "KOSPI",
+        price: 103200, chg: 7.17, strategy: "closing",
+        signals: ["골든크로스", "거래량 2.5배", "지주사"],
+        value: 612, valueRank: 52, closePct: null,
+        target: 107328, stop: 100104, targetPct: 4.0, stopPct: -3.0,
+        rule: "익일 시초~오전 +3~5% 분할 매도 / -3% 손절",
+        tech: "5일선이 20일선을 뚫는 <b>골든크로스</b> + 거래량 2.5배, MACD 0선 위.",
+        flow: "거래대금 612억(52위) · OBV 양호 — 지주사 할인 해소 기대로 자금 유입.",
+        caution: "지주사 순환매 이틀째 여부 확인. 스토캐스틱 과열."
+      },
+      {
+        code: "010130", name: "고려아연", market: "KOSPI",
+        price: 1004000, chg: 12.18, strategy: "intraday",
+        signals: ["적삼병", "거래량 3.4배", "비철금속"],
+        value: 612, valueRank: 53, closePct: null,
+        target: 1098376, stop: 956812, targetPct: 9.4, stopPct: -4.7,
+        rule: "ATR 1:2 · 5일선 이탈 시 즉시 정리",
+        tech: "3연속 양봉(<b>적삼병</b>) + 거래량 3.4배, 한 달 만에 100만원선 탈환.",
+        flow: "거래대금 612억(53위) · OBV 양호 · 비철금속 업종 상승률 1위(게르마늄 강세).",
+        caution: "1주 100만원 — 소액 분할만. MACD 아직 0선 아래(반등 초입), 스토캐스틱 과열."
+      },
+
+      /* ---------------- KOSDAQ ---------------- */
+      {
+        code: "053800", name: "안랩", market: "KOSDAQ",
+        price: 192700, chg: 15.81, strategy: "closing",
+        signals: ["종가베팅", "정배열", "고가 96% 마감"],
+        value: 2640, valueRank: 10, closePct: 96,
+        target: 200408, stop: 186919, targetPct: 4.0, stopPct: -3.0,
+        rule: "익일 시초~오전 +3~5% 분할 매도 / -3% 손절",
+        tech: "정배열 유지 + <b>고가 대비 96%</b> 마감 — 종가 강세가 그대로 남은 종가베팅 1순위.",
+        flow: "거래대금 2,640억(10위) · OBV 양호 · 보안 대장주로 기관·외인 동반 유입.",
+        caution: "테마 과열 — 상한가 종목 차익실현 때 동반 밀림 주의. 스토캐스틱 과열."
+      },
+      {
+        code: "263860", name: "지니언스", market: "KOSDAQ",
+        price: 70700, chg: 29.96, strategy: "closing",
+        signals: ["정배열", "고가 100% 마감"],
+        flag: "상한가 · 소액만",
+        value: 3760, valueRank: 7, closePct: 100,
+        target: 73528, stop: 68579, targetPct: 4.0, stopPct: -3.0,
+        rule: "익일 시초~오전 +3~5% 분할 매도 / -3% 손절",
+        tech: "<b>상한가(고가 100%)</b> 마감 + 정배열 — 매수 잔량이 종가까지 남은 형태.",
+        flow: "거래대금 3,760억(7위) · OBV 양호 — 보안 테마 최대 거래대금.",
+        caution: "상한가 추격 금지. 익일 시초 출렁임 커서 <b>소액만</b>, 스토캐스틱 과열."
+      },
+      {
+        code: "025770", name: "한국정보통신", market: "KOSDAQ",
+        price: 9590, chg: 18.98, strategy: "intraday",
+        signals: ["장중돌파", "MACD 0선 돌파", "거래량 59.4배"],
+        flag: "VR 450+ 과열",
+        value: 442, valueRank: 80, closePct: null,
+        target: 10681, stop: 9044, targetPct: 11.4, stopPct: -5.7,
+        rule: "ATR 1:2 · 20일선 지지 확인 후 진입",
+        tech: "20일선 위에서 장중 돌파 + <b>MACD 0선 돌파</b> — 추세 전환 첫 신호 겹침.",
+        flow: "거래량 <b>59.4배</b> 폭발 · 거래대금 442억(80위) · OBV 양호.",
+        caution: "VR 450+ 과열 구간 — 갭 상승 추격 금지, 20일선 지지 확인 후 진입."
+      },
+      {
+        code: "041020", name: "폴라리스오피스", market: "KOSDAQ",
+        price: 3245, chg: 19.30, strategy: "intraday",
+        signals: ["장중돌파", "MACD 0선 돌파", "거래량 57.1배"],
+        flag: "VR 450+ 과열",
+        value: 391, valueRank: 91, closePct: null,
+        target: 3634, stop: 3050, targetPct: 12.0, stopPct: -6.0,
+        rule: "ATR 1:2 · 20일선 지지 확인 후 진입",
+        tech: "장중 돌파 + MACD 0선 돌파, 20일선 위 안착 — 소프트웨어 순환매 수혜.",
+        flow: "거래량 57.1배 · 거래대금 391억(91위) · OBV 양호.",
+        caution: "VR 450+ · 스토캐스틱 과열 — 시초 변동성 크면 관망 후 눌림 대응."
+      },
+      {
+        code: "443670", name: "에스피소프트", market: "KOSDAQ",
+        price: 7680, chg: 23.67, strategy: "closing",
+        signals: ["종가베팅", "정배열", "고가 91% 마감"],
+        value: 1550, valueRank: 15, closePct: 91,
+        target: 7987, stop: 7450, targetPct: 4.0, stopPct: -3.0,
+        rule: "익일 시초~오전 +3~5% 분할 매도 / -3% 손절",
+        tech: "정배열 + <b>고가 대비 91%</b> 마감, 거래량 4.8배 동반.",
+        flow: "거래대금 1,550억(15위) · OBV 양호 — 보안·인증 테마 후발 강세.",
+        caution: "하루 +23.7% 급등 — 익일 시초~오전 +3~5% 분할 매도 원칙, 스토캐스틱 과열."
+      }
+    ],
+    news: [
+      {
+        title: "코스피 5,223.94(-0.34%)·코스닥 707.27(-0.58%) 약보합 — 장중 5,341→5,128 출렁",
+        summary: "갭 상승 출발 후 외국인·기관 동반 매도로 하락 전환. 코스피 거래대금 15.1조, 외국인 -5,863억·기관 -3,040억. 4일 급락과 나스닥 -2.37% 여진이 이어짐.",
+        sector: "지수 전반 · 반도체 약세",
+        source: "이코노미스트",
+        date: "2026-12-07"
+      },
+      {
+        title: "잇단 해킹에 코스닥 보안주 8~12종목 상한가",
+        summary: "파이오링크 +30%, 지니언스 +29.96%, 한국정보인증·이글루 +29.93%, 아톤·인스피언·휴네시온·아우토크립트 상한가. LG에너지솔루션이 사이버 공격으로 국내외 15개 생산시설 가동을 중단했고, 산업은행·11번가·웅진씽크빅·NHN클라우드 개인정보 유출까지 겹침.",
+        sector: "보안·인증 강세 (2차전지 약세)",
+        source: "한국경제·매일경제·머니투데이",
+        date: "2026-12-07"
+      },
+      {
+        title: "미 NSA·CISA, 양자내성암호(PQC) 전환 가속 권고 — 빅테크 8개사 지지",
+        summary: "AI가 현행 암호체계를 위협할 수 있다는 공동 성명(12/2) 이후 PQC 투자 기대 확산. 팔로알토 네트웍스는 4일 +14.2% 사상 최고가, 삼성에스디에스는 PQC·보안 AI 부각으로 +10.08%.",
+        sector: "양자암호·인증 · IT서비스",
+        source: "이투데이·리지경제",
+        date: "2026-12-07"
+      },
+      {
+        title: "지주사 동반 급등 — DL·HD현대·롯데지주·GS·HDC 두 자릿수",
+        summary: "급락장 대안처로 지주사 할인 해소 기대가 부각. 복합기업 업종 +5.46%, LG +7.17%·한화·CJ도 상승. 외국인 매도에도 지수 하단을 받친 주역.",
+        sector: "지주사 · 복합기업",
+        source: "K-Stock 마감리포트",
+        date: "2026-12-07"
+      },
+      {
+        title: "고려아연 +12.18%, 한 달 만에 100만원 탈환 — 비철금속 업종 1위",
+        summary: "중국 게르마늄 수출통제 가능성으로 핵심광물 가격 강세, 미국 테네시 제련소(프로젝트 크루서블)와 온산제련소 증설 부각. 비철금속 업종이 상승률 최상위.",
+        sector: "비철금속 · 핵심광물",
+        source: "이코노미스트",
+        date: "2026-12-07"
+      },
+      {
+        title: "반도체·AI 투심 위축 — 엔비디아 분기보고서 제출 지연, 창신메모리 5세대 HBM 양산",
+        summary: "엔비디아가 내부통제 취약점으로 분기보고서 제출 지연을 공시하고, 중국 창신메모리가 5세대 HBM 양산에 들어갔다는 소식이 전해짐. 삼성전자 -1.75%·SK하이닉스 -1.52%로 지수 발목.",
+        sector: "반도체 · AI 대형주 (약세)",
+        source: "리지경제·이코노미스트",
+        date: "2026-12-07"
+      }
+    ]
+  };
+
+  /* ---------------- storage helpers ---------------- */
+  var K_PAYLOAD = "daily_payload_v1";
+  var K_FAV = function(c){ return "pick_fav_" + c; };
+  var K_NOTE = function(c){ return "pick_note_" + c; };
+
+  function lsGet(k){
+    try { return window.localStorage.getItem(k); } catch(e){ return null; }
+  }
+  function lsSet(k, v){
+    try { window.localStorage.setItem(k, v); } catch(e){}
+  }
+  function ssGet(k){
+    try { return window.sessionStorage.getItem(k); } catch(e){ return null; }
+  }
+  function ssSet(k, v){
+    try { window.sessionStorage.setItem(k, v); } catch(e){}
+  }
+
+  function num(n){
+    if (n === null || n === undefined || isNaN(n)) return "-";
+    return Number(n).toLocaleString("ko-KR");
+  }
+  function pct(n){
+    if (n === null || n === undefined || isNaN(n)) return "-";
+    var v = Number(n);
+    return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+  }
+  function esc(s){
+    return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function dirClass(n){ return n > 0 ? "up" : (n < 0 ? "down" : "flat"); }
+
+  /* ---------------- payload ---------------- */
+  function pickPayload(){
+    var raw = lsGet(K_PAYLOAD);
+    if (!raw) return DEFAULT_PAYLOAD;
+    var p = null;
+    try { p = JSON.parse(raw); } catch(e){ return DEFAULT_PAYLOAD; }
+    if (!p || typeof p !== "object") return DEFAULT_PAYLOAD;
+    return normalize(p);
+  }
+  function normalize(p){
+    var out = {};
+    out.v = p.v || 1;
+    out.tradeDate = p.tradeDate || DEFAULT_PAYLOAD.tradeDate;
+    out.tradeDateLabel = p.tradeDateLabel || p.tradeDate || DEFAULT_PAYLOAD.tradeDateLabel;
+    out.sessionLabel = p.sessionLabel || DEFAULT_PAYLOAD.sessionLabel;
+    out.scannedAt = p.scannedAt || DEFAULT_PAYLOAD.scannedAt;
+    out.universe = p.universe || DEFAULT_PAYLOAD.universe;
+    out.signalStocks = p.signalStocks || DEFAULT_PAYLOAD.signalStocks;
+    out.indices = (p.indices && p.indices.length) ? p.indices : DEFAULT_PAYLOAD.indices;
+    out.tape = (p.tape && p.tape.length) ? p.tape : DEFAULT_PAYLOAD.tape;
+    out.flow = p.flow || DEFAULT_PAYLOAD.flow;
+    out.headline = p.headline || DEFAULT_PAYLOAD.headline;
+
+    var picks = [];
+    if (Array.isArray(p.picks)) picks = p.picks;
+    else {
+      if (Array.isArray(p.kospi)) picks = picks.concat(p.kospi);
+      if (Array.isArray(p.kosdaq)) picks = picks.concat(p.kosdaq);
+    }
+    out.picks = picks.filter(function(x){ return x && x.code && x.name; }).map(function(x){
+      var strategy = (x.strategy === "closing" || x.strategy === "종가베팅") ? "closing" : "intraday";
+      return {
+        code: String(x.code),
+        name: String(x.name),
+        market: (String(x.market || "").toUpperCase().indexOf("KOSDAQ") >= 0 ? "KOSDAQ" : "KOSPI"),
+        price: Number(x.price) || 0,
+        chg: Number(x.chg) || 0,
+        strategy: strategy,
+        signals: Array.isArray(x.signals) ? x.signals : [],
+        flag: x.flag || "",
+        value: x.value === undefined ? null : Number(x.value),
+        valueRank: x.valueRank === undefined ? null : Number(x.valueRank),
+        closePct: x.closePct === undefined ? null : Number(x.closePct),
+        target: Number(x.target) || 0,
+        stop: Number(x.stop) || 0,
+        targetPct: Number(x.targetPct) || 0,
+        stopPct: Number(x.stopPct) || 0,
+        rule: x.rule || "",
+        tech: x.tech || x.reason || "",
+        flow: x.flow || "",
+        caution: x.caution || ""
+      };
+    });
+    if (!out.picks.length) out.picks = DEFAULT_PAYLOAD.picks;
+    out.news = Array.isArray(p.news) ? p.news : DEFAULT_PAYLOAD.news;
+    return out;
+  }
+
+  var P = pickPayload();
+
+  /* ---------------- header ---------------- */
+  function renderHeader(){
+    document.getElementById("deskDate").textContent = P.tradeDateLabel.replace(/\s*\(.*\)\s*/, "");
+
+    var kicker = document.getElementById("kicker");
+    kicker.innerHTML = "<b>" + esc(P.tradeDateLabel) + "</b> 장마감 스캔 → <b>" + esc(P.sessionLabel) + "</b> 매매 기준";
+
+    document.getElementById("stamp").innerHTML =
+      '<span><em>전 종목</em><b class="mono">' + num(P.universe) + '</b></span>' +
+      '<span><em>신호 포착</em><b class="mono">' + num(P.signalStocks) + '종목</b></span>' +
+      '<span><em>스캔 시각</em><b class="mono">' + esc(P.scannedAt) + '</b></span>';
+
+    var strip = document.getElementById("strip");
+    var h = "";
+    P.indices.forEach(function(ix){
+      h += '<div class="cell">' +
+             '<div class="lbl">' + esc(ix.name) + '</div>' +
+             '<div class="valrow"><span class="val">' + num(ix.price) + '</span>' +
+               '<span class="chg ' + dirClass(ix.chg) + '">' + pct(ix.chg) + '</span></div>' +
+             '<div class="sub">' + (ix.chg < 0 ? "하락 마감" : "상승 마감") + ' · 장마감</div>' +
+           '</div>';
+    });
+    var tapeTxt = P.tape.map(function(t){ return esc(t.k) + " " + esc(t.v); }).join(" · ");
+    h += '<div class="cell" style="grid-column:1/-1">' +
+           '<div class="lbl">시장 테이프</div>' +
+           '<div class="sub" style="margin-top:3px;font-size:11.5px">' + tapeTxt + '</div>' +
+           '<div class="sub" style="margin-top:2px">' + esc(P.flow) + '</div>' +
+         '</div>';
+    strip.innerHTML = h;
+
+    document.getElementById("oneline").innerHTML =
+      '<span class="lede"><b>오늘의 한 줄</b> — ' + P.headline + '</span>' +
+      '<span class="sub">단타는 지수 방향이 아니라, 테마·수급이 갈린 종목에서만.</span>';
+  }
+
+  /* ---------------- cards ---------------- */
+  function cardHtml(p, rank){
+    var isClosing = p.strategy === "closing";
+    var cls = "card" + (isClosing ? " closing" : "");
+    var total = Math.abs(p.stopPct) + Math.abs(p.targetPct);
+    var lossW = total > 0 ? (Math.abs(p.stopPct) / total * 100) : 50;
+    var rr = Math.abs(p.stopPct) > 0 ? (p.targetPct / Math.abs(p.stopPct)) : 0;
+
+    var stratLabel = isClosing ? "종가베팅" : "장중 단타";
+    var seen = {};
+    var chips = (p.signals || []).filter(function(s){
+      var t = String(s);
+      if (!t || t === stratLabel || seen[t]) return false;
+      seen[t] = 1;
+      return true;
+    }).map(function(s){
+      return '<span class="chip">' + esc(s) + '</span>';
+    }).join("");
+    if (p.flag) chips = '<span class="chip flag">' + esc(p.flag) + '</span>' + chips;
+
+    var hasClose = (p.signals || []).some(function(s){ return String(s).indexOf("고가") >= 0; });
+    var closeTxt = (p.closePct !== null && !isNaN(p.closePct) && !hasClose)
+      ? '<span class="chip">고가 ' + p.closePct + '% 마감</span>' : "";
+
+    return '' +
+    '<article class="' + cls + '" data-code="' + esc(p.code) + '">' +
+      '<div class="card-top">' +
+        '<div class="ident">' +
+          '<span class="rank">' + String(rank).padStart(2, "0") + '</span>' +
+          '<div class="nm">' +
+            '<h3>' + esc(p.name) + '</h3>' +
+            '<p>' + esc(p.code) + ' · ' + esc(p.market) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="quote">' +
+          '<strong>' + num(p.price) + '</strong>' +
+          '<span class="chg ' + dirClass(p.chg) + '">' + pct(p.chg) + '</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="badges">' +
+        '<span class="strat">' + stratLabel + '</span>' +
+        chips + closeTxt +
+      '</div>' +
+
+      '<div class="rr">' +
+        '<div class="rr-head">' +
+          '<span>진입 ' + num(p.price) + ' 기준</span>' +
+          '<b>손익비 1 : ' + rr.toFixed(rr < 1 ? 2 : 1) + '</b>' +
+        '</div>' +
+        '<div class="rr-bar">' +
+          '<i class="seg loss" style="width:' + lossW.toFixed(1) + '%"></i>' +
+          '<i class="seg gain" style="width:' + (100 - lossW).toFixed(1) + '%"></i>' +
+          '<span class="pin" style="left:' + lossW.toFixed(1) + '%"></span>' +
+        '</div>' +
+        '<div class="rr-foot">' +
+          '<span class="lo"><em>손절</em><b class="down">' + num(p.stop) + '</b><u>' + pct(p.stopPct) + '</u></span>' +
+          '<span class="hi"><em>목표</em><b class="up">' + num(p.target) + '</b><u>' + pct(p.targetPct) + '</u></span>' +
+        '</div>' +
+      '</div>' +
+
+      '<dl class="why">' +
+        '<dt>근거</dt><dd>' + (p.tech || "-") + '</dd>' +
+        (p.flow ? '<dt>수급</dt><dd>' + p.flow + '</dd>' : '') +
+        (p.caution ? '<dt>주의</dt><dd class="care">' + p.caution + '</dd>' : '') +
+      '</dl>' +
+
+      '<div class="actions">' +
+        '<button class="star" type="button" data-fav="' + esc(p.code) + '" aria-pressed="false">' +
+          '<span class="s">☆</span><span class="t">관심</span>' +
+        '</button>' +
+        '<input class="memo" type="text" data-note="' + esc(p.code) + '" ' +
+          'placeholder="매매 메모 — 진입가·익절 계획" autocomplete="off" ' +
+          'inputmode="text" aria-label="' + esc(p.name) + ' 매매 메모">' +
+      '</div>' +
+    '</article>';
+  }
+
+  function tally(list){
+    var intra = list.filter(function(p){ return p.strategy !== "closing"; }).length;
+    var clos = list.length - intra;
+    return "장중 단타 " + intra + " · 종가베팅 " + clos;
+  }
+
+  function newsHtml(n, i){
+    return '' +
+    '<article class="newscard">' +
+      '<div class="newshead"><span class="idx">' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<h3>' + esc(n.title) + '</h3></div>' +
+      '<p>' + esc(n.summary) + '</p>' +
+      '<div class="newsfoot">' +
+        (n.sector ? '<span class="sector">' + esc(n.sector) + '</span>' : '') +
+        '<span class="src">출처 ' + esc(n.source) + ' · ' + esc(n.date) + '</span>' +
+      '</div>' +
+    '</article>';
+  }
+
+  var currentTab = ssGet("picks_tab") || "all";
+  if (["all","kospi","kosdaq","news"].indexOf(currentTab) < 0) currentTab = "all";
+
+  function render(){
+    var view = document.getElementById("view");
+    var kospi = P.picks.filter(function(p){ return p.market === "KOSPI"; });
+    var kosdaq = P.picks.filter(function(p){ return p.market === "KOSDAQ"; });
+
+    document.getElementById("nAll").textContent = P.picks.length;
+    document.getElementById("nK").textContent = kospi.length;
+    document.getElementById("nQ").textContent = kosdaq.length;
+    document.getElementById("nN").textContent = P.news.length;
+
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){
+      b.setAttribute("aria-selected", b.getAttribute("data-tab") === currentTab ? "true" : "false");
+    });
+
+    var h = "";
+    if (currentTab === "news"){
+      h += '<div class="group"><span class="mk">MARKET BRIEF</span><h2>장세 주요 뉴스</h2>' +
+           '<em>' + esc(P.tradeDateLabel) + ' 마감 기준 · ' + P.news.length + '건</em></div>';
+      h += '<div class="news">' + P.news.map(newsHtml).join("") + '</div>';
+      h += '<p class="feednote">제목·요약은 실제 보도 내용을 줄인 것이며, 다음 거래일 테마 판단의 참고용입니다. ' +
+           '테마성 급등은 다음 날 차익실현 매물이 나올 수 있습니다.</p>';
+    } else {
+      if (currentTab === "all" || currentTab === "kospi"){
+        h += '<div class="group"><span class="mk">KOSPI</span><h2>코스피 단타 TOP ' + kospi.length + '</h2>' +
+             '<em>' + tally(kospi) + '</em></div>';
+        h += '<div class="cards">' + kospi.map(function(p, i){ return cardHtml(p, i + 1); }).join("") + '</div>';
+      }
+      if (currentTab === "all" || currentTab === "kosdaq"){
+        h += '<div class="group"><span class="mk">KOSDAQ</span><h2>코스닥 단타 TOP ' + kosdaq.length + '</h2>' +
+             '<em>' + tally(kosdaq) + '</em></div>';
+        h += '<div class="cards">' + kosdaq.map(function(p, i){ return cardHtml(p, i + 1); }).join("") + '</div>';
+      }
+    }
+    view.innerHTML = h;
+    hydrate();
+  }
+
+  /* ---------------- star / memo ---------------- */
+  function hydrate(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fav]"), function(btn){
+      var code = btn.getAttribute("data-fav");
+      var on = lsGet(K_FAV(code)) === "1";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.querySelector(".s").textContent = on ? "★" : "☆";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-note]"), function(inp){
+      var code = inp.getAttribute("data-note");
+      var v = lsGet(K_NOTE(code));
+      if (v !== null) inp.value = v;
+    });
+  }
+
+  var noteTimers = {};
+  document.getElementById("view").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-fav]") : null;
+    if (!btn) return;
+    var code = btn.getAttribute("data-fav");
+    var on = lsGet(K_FAV(code)) === "1";
+    var next = !on;
+    lsSet(K_FAV(code), next ? "1" : "0");
+    btn.setAttribute("aria-pressed", next ? "true" : "false");
+    btn.querySelector(".s").textContent = next ? "★" : "☆";
+  });
+
+  document.getElementById("view").addEventListener("input", function(e){
+    var inp = e.target;
+    if (!inp || !inp.getAttribute || !inp.getAttribute("data-note")) return;
+    var code = inp.getAttribute("data-note");
+    var val = inp.value;
+    if (noteTimers[code]) clearTimeout(noteTimers[code]);
+    noteTimers[code] = setTimeout(function(){
+      lsSet(K_NOTE(code), val);
+    }, 350);
+  });
+
+  // 포커스가 빠지면 즉시 저장 (입력 직후 화면을 나가도 남도록)
+  document.getElementById("view").addEventListener("change", function(e){
+    var inp = e.target;
+    if (!inp || !inp.getAttribute || !inp.getAttribute("data-note")) return;
+    var code = inp.getAttribute("data-note");
+    if (noteTimers[code]) { clearTimeout(noteTimers[code]); delete noteTimers[code]; }
+    lsSet(K_NOTE(code), inp.value);
+  });
+
+  window.addEventListener("pagehide", function(){
+    Object.keys(noteTimers).forEach(function(code){
+      clearTimeout(noteTimers[code]);
+    });
+  });
+
+  document.getElementById("tabs").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".tab") : null;
+    if (!b) return;
+    var t = b.getAttribute("data-tab");
+    if (t === currentTab) return;
+    currentTab = t;
+    ssSet("picks_tab", t);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* ---------------- footer ---------------- */
+  function renderFooter(){
+    document.getElementById("foot").innerHTML =
+      '<b>참고용입니다.</b> 목표·손절은 ' + esc(P.tradeDateLabel) + ' 장마감 스캔 신호(ATR·등락률)로 계산한 값이고, ' +
+      '매수 추천이나 수익 보장이 아닙니다. 장중 변동·호가 공백으로 체결되지 않을 수 있으니 진입 전 호가와 거래량을 직접 확인하세요.<br>' +
+      '<span class="mono" style="font-size:9.5px;letter-spacing:.03em">SOURCE · 네이버 금융 일봉·시세 스냅샷 · 갱신 ' +
+      esc(P.scannedAt) + '</span>';
+  }
+
+  renderHeader();
+  render();
+  renderFooter();
+
+  /* =========================================================
+     웹 배포용 로더 — 매일 갱신되는 ./daily_payload.json 을 읽어 화면에 반영
+     - 성공: 최신 payload 로 헤더·카드·뉴스를 다시 그림
+     - 실패(오프라인·404·형식 오류): 내장 기본값(localStorage 우선) 그대로 유지
+     - 관심★·메모 localStorage 키는 건드리지 않는다
+     ========================================================= */
+  var WEB_PAYLOAD_URL = "./daily_payload.json";
+  var webPayloadState = "pending";
+  var webRetry = 0;
+
+  function userIsEditing(){
+    var el = document.activeElement;
+    return !!(el && el.getAttribute && el.getAttribute("data-note"));
+  }
+
+  function applyWebPayload(p){
+    try {
+      if (!p || typeof p !== "object") return false;
+      if (!Array.isArray(p.picks) && !Array.isArray(p.kospi) && !Array.isArray(p.kosdaq)) return false;
+      var next = normalize(p);
+      if (!next || !next.picks || !next.picks.length) return false;
+      P = next;
+      webPayloadState = "loaded";
+      document.documentElement.setAttribute("data-payload", "live");
+      window.__dailyPicksPayload = { source: "daily_payload.json", tradeDate: P.tradeDate, scannedAt: P.scannedAt, picks: P.picks.length, news: P.news.length };
+      if (userIsEditing()) return true; // 입력 중이면 덮어쓰지 않는다
+      renderHeader();
+      render();
+      renderFooter();
+      return true;
+    } catch(e){
+      webPayloadState = "fallback";
+      return false;
+    }
+  }
+
+  function loadWebPayload(){
+    if (typeof fetch !== "function") { webPayloadState = "fallback"; return; }
+    var url = WEB_PAYLOAD_URL + "?v=" + Date.now();
+    fetch(url, { cache: "no-store", credentials: "omit" })
+      .then(function(r){
+        if (!r || !r.ok) throw new Error("HTTP " + (r && r.status));
+        return r.json();
+      })
+      .then(function(p){
+        if (applyWebPayload(p)) return;
+        throw new Error("payload ignored");
+      })
+      .catch(function(){
+        webPayloadState = "fallback";
+        window.__dailyPicksPayload = { source: "builtin", tradeDate: P.tradeDate, scannedAt: P.scannedAt, picks: P.picks.length, news: P.news.length };
+        // 잠시 뒤 한 번만 조용히 재시도 (네트워크 일시 오류 대비)
+        if (webRetry++ < 1) setTimeout(loadWebPayload, 2500);
+      });
+  }
+
+  loadWebPayload();
+})();
+</script>
+</body>
+</html>

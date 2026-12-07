@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="512" height="512" role="img" aria-label="오늘의 단타 TOP 10">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0f12"/>
+      <stop offset="100%" stop-color="#08190f" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="78%" r="62%">
+      <stop offset="0%" stop-color="#187860" stop-opacity=".75"/>
+      <stop offset="100%" stop-color="#187860" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="50%" cy="50%" r="72%">
+      <stop offset="72%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".55"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- chart paper -->
+  <g stroke="#2ce2a8" stroke-opacity=".07" stroke-width="2">
+    <path d="M0 256h1024M0 384h1024M0 512h1024M0 640h1024M0 768h1024"/>
+    <path d="M128 0v1024M256 0v1024M384 0v1024M512 0v1024M640 0v1024M768 0v1024M896 0v1024" stroke-opacity=".045"/>
+  </g>
+  <path d="M70 880H954" stroke="#2ce2a8" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- candles -->
+  <g fill="#ff5b4e">
+    <rect x="222" y="632" width="20" height="258" rx="10"/>
+    <rect x="157" y="668" width="150" height="128" rx="26"/>
+    <rect x="502" y="502" width="20" height="396" rx="10"/>
+    <rect x="437" y="544" width="150" height="252" rx="26"/>
+    <rect x="782" y="332" width="20" height="572" rx="10"/>
+    <rect x="717" y="384" width="150" height="412" rx="26"/>
+  </g>
+
+  <!-- rising trend arrow -->
+  <g stroke="#2ce2a8" stroke-width="24" stroke-linecap="round" fill="none">
+    <path d="M150 672L770 362"/>
+  </g>
+  <path d="M888 303 L803 428 L737 296 Z" fill="#2ce2a8"/>
+  <circle cx="150" cy="672" r="12" fill="#2ce2a8"/>
+
+  <rect width="1024" height="1024" fill="url(#vig)"/>
+</svg>
