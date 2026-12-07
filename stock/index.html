@@ -158,6 +158,7 @@ select.sort{
 .tr b{font-size:13.5px;font-variant-numeric:tabular-nums;font-weight:700}
 .tr i{font-style:normal;font-size:10.5px;margin-left:4px;color:var(--dim)}
 .c-meta{margin-top:9px;font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.c-ma{margin-top:6px;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-meta em{font-style:normal;color:var(--dim)}
 .c-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #1a2330}
 .c-foot .note{font-size:10.5px;color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -430,6 +431,14 @@ select.sort{
     });
   }
 
+  function maLine(s){
+    var m = s.ma || {};
+    var parts = [["5선", m.m5], ["20선", m.m20], ["60선", m.m60], ["120선", m.m120]]
+      .filter(function(p){ return p[1]; })
+      .map(function(p){ return p[0] + " " + fmt(p[1]); });
+    return parts.join(" · ") || "이평선 자료 없음";
+  }
+
   function card(s){
     var c = cls(s.chg);
     var hot = s.chg > 0;
@@ -457,6 +466,7 @@ select.sort{
         '<div class="tr"><span>손절가</span><b class="down">'+fmt(s.stop)+'</b><i>-'+s.riskPct+'%</i></div>'+
       '</div>'+
       '<div class="c-meta">'+metaBits+'</div>'+
+      '<div class="c-ma">'+maLine(s)+'</div>'+
       '<div class="c-foot"><div class="note" title="'+esc(note)+'">'+esc(note)+'</div>'+
       '<a class="naver" href="https://finance.naver.com/item/main.naver?code='+encodeURIComponent(s.code)+'" target="_blank" rel="noopener">네이버 증권 ↗</a></div>'+
     '</article>';
