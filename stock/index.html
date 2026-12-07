@@ -120,8 +120,8 @@ select.sort{
 
 /* ---------------- 오늘의 유망 TOP 5 ---------------- */
 .picks{margin-bottom:14px}
-.picks-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
-.picks-head h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.picks-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 12px;margin-bottom:10px;flex-wrap:wrap}
+.picks-head h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;display:flex;align-items:center;gap:7px}
 .picks-head .sub{font-size:11px;color:var(--dim);margin-top:3px}
 .picks-tabs{display:flex;gap:6px;flex:0 0 auto}
 .pt{height:32px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer}
@@ -217,6 +217,13 @@ select.sort{
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
 
+@media (max-width:640px){
+  .picks-head{align-items:stretch;flex-direction:column;gap:8px}
+  .picks-tabs{width:100%}
+  .pt{flex:1;text-align:center}
+  .pk-tr{font-size:10px;padding:2px 6px}
+  .pk-foot .naver{padding:3px 7px;font-size:10px}
+}
 @media (max-width:859px){
   .pick-col{display:none}
   .pick-col.on{display:block}
