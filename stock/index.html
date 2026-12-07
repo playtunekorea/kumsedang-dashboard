@@ -182,6 +182,7 @@ select.sort{
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
 
 @media (min-width:720px){
+  .tabs{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 12px}
   .list{grid-template-columns:1fr 1fr}
   .summary{grid-template-columns:repeat(3,1fr);max-width:520px}
   .brand h1{font-size:18px}
@@ -456,7 +457,7 @@ select.sort{
         '<div class="tr"><span>손절가</span><b class="down">'+fmt(s.stop)+'</b><i>-'+s.riskPct+'%</i></div>'+
       '</div>'+
       '<div class="c-meta">'+metaBits+'</div>'+
-      '<div class="c-foot"><div class="note">'+esc(note)+'</div>'+
+      '<div class="c-foot"><div class="note" title="'+esc(note)+'">'+esc(note)+'</div>'+
       '<a class="naver" href="https://finance.naver.com/item/main.naver?code='+encodeURIComponent(s.code)+'" target="_blank" rel="noopener">네이버 증권 ↗</a></div>'+
     '</article>';
   }
