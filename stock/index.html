@@ -118,6 +118,41 @@ select.sort{
 .tab.on{background:linear-gradient(180deg,#1d3a63,#16283f);border-color:#2f5c94;color:#dbeafe}
 .tab.on .n{background:rgba(96,165,250,.18);color:#93c5fd}
 
+/* ---------------- 오늘의 유망 TOP 5 ---------------- */
+.picks{margin-bottom:14px}
+.picks-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+.picks-head h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.picks-head .sub{font-size:11px;color:var(--dim);margin-top:3px}
+.picks-tabs{display:flex;gap:6px;flex:0 0 auto}
+.pt{height:32px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer}
+.pt.on{background:linear-gradient(180deg,#1d3a63,#16283f);border-color:#2f5c94;color:#dbeafe}
+.pick-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.pick-col{background:linear-gradient(180deg,#101821,#0d141d);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px 10px}
+.pick-col h3{margin:0;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pick-col h3 .hint{font-size:10.5px;font-weight:600;color:var(--dim)}
+.pick-col .listtop{margin:8px 0 2px}
+.pk{display:flex;gap:9px;padding:10px 0;border-top:1px solid #1a2330}
+.pk:first-of-type{border-top:0;padding-top:4px}
+.pk-rank{flex:0 0 auto;width:25px;height:25px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:#1a2331;color:#8b96a8;border:1px solid #223041;font-variant-numeric:tabular-nums}
+.pk-rank.r1{background:linear-gradient(145deg,#f7c969,#c08a1c);color:#221703;border-color:#f5b942}
+.pk-rank.r2{background:linear-gradient(145deg,#d8dee8,#93a0b3);color:#1a2028;border-color:#c3ccda}
+.pk-rank.r3{background:linear-gradient(145deg,#d99a6c,#a2663c);color:#221206;border-color:#c5824f}
+.pk-body{flex:1;min-width:0}
+.pk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pk-name{font-size:14.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:5px;min-width:0}
+.pk-px{flex:0 0 auto;white-space:nowrap}
+.pk-px b{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.pk-px .chg{font-size:12px;font-weight:700;margin-left:3px;font-variant-numeric:tabular-nums}
+.pk-reason{margin:4px 0 0;font-size:11.5px;color:#9aa7b8;line-height:1.5}
+.pk-foot{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
+.pk-tr{font-size:10.5px;color:var(--dim);background:#0e151e;border:1px solid #1b2634;border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.pk-tr b{font-size:11.5px;font-variant-numeric:tabular-nums}
+.pk-foot .naver{margin-left:auto;padding:4px 8px;font-size:10.5px;border-radius:8px}
+.picks-legend{font-size:10.5px;color:var(--dim);margin-top:9px;line-height:1.6}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:20px 0 9px;padding-top:15px;border-top:1px solid var(--line)}
+.sec-head h2{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+.sec-head span{font-size:11px;color:var(--dim)}
+
 .list{display:grid;grid-template-columns:1fr;gap:10px}
 .card{
   background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
@@ -182,6 +217,15 @@ select.sort{
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
 
+@media (max-width:859px){
+  .pick-col{display:none}
+  .pick-col.on{display:block}
+}
+@media (min-width:860px){
+  .picks-tabs{display:none}
+  .pick-grid{grid-template-columns:1fr 1fr}
+  .pick-col{display:block}
+}
 @media (min-width:720px){
   .tabs{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 12px}
   .list{grid-template-columns:1fr 1fr}
@@ -231,7 +275,37 @@ select.sort{
   </header>
 
   <main class="wrap">
+    <!-- 오늘의 유망 TOP 5 -->
+    <section class="picks" id="picks">
+      <div class="picks-head">
+        <div>
+          <h2>🎯 오늘의 유망 TOP 5</h2>
+          <div class="sub" id="picksSub">장중 · 종가베팅 각 5종목</div>
+        </div>
+        <div class="picks-tabs" id="picksTabs">
+          <button class="pt on" data-p="intraday">🚀 장중</button>
+          <button class="pt" data-p="closing">💰 종가베팅</button>
+        </div>
+      </div>
+      <div class="pick-grid" id="pickGrid">
+        <div class="pick-col on" data-p="intraday" id="pickIntraday">
+          <h3>🚀 장중 유망 TOP 5 <span class="hint">돌파·추세 다중 포착</span></h3>
+          <div class="listtop"><div class="loading" style="padding:18px 0">불러오는 중…</div></div>
+        </div>
+        <div class="pick-col" data-p="closing" id="pickClosing">
+          <h3>💰 종가베팅 유망 TOP 5 <span class="hint">종가 강세 · 익일 매도</span></h3>
+          <div class="listtop"><div class="loading" style="padding:18px 0">불러오는 중…</div></div>
+        </div>
+      </div>
+      <div class="picks-legend" id="picksLegend"></div>
+    </section>
+
     <div class="summary" id="summary"></div>
+
+    <div class="sec-head">
+      <h2>전체 포착 종목</h2>
+      <span id="fullCount">—</span>
+    </div>
 
     <div class="tools">
       <div class="search">
@@ -378,6 +452,7 @@ select.sort{
     }).then(function(d){
       DATA = d;
       renderHead();
+      renderPicks();
       renderTabs();
       render();
     }).catch(function(e){
@@ -403,6 +478,54 @@ select.sort{
       '<div class="sm"><span>포착 종목</span><b>'+fmt(m.signalStocks)+'</b></div>'+
       '<div class="sm"><span>신호 건수</span><b>'+fmt(m.signals)+'</b></div>';
   }
+
+  function pickRow(p){
+    var c = cls(p.chg);
+    var medal = p.rank<=3 ? " r"+p.rank : "";
+    var tp = (p.targetPct==null) ? "" : ((p.targetPct>0?"+":"")+p.targetPct+"%");
+    var sp = (p.stopPct==null) ? "" : (p.stopPct+"%");
+    return '<article class="pk">'+
+      '<div class="pk-rank'+medal+'">'+p.rank+'</div>'+
+      '<div class="pk-body">'+
+        '<div class="pk-top">'+
+          '<div class="pk-name">'+esc(p.name)+'<span class="mk '+esc(p.market)+'">'+esc(p.market)+'</span></div>'+
+          '<div class="pk-px"><b>'+fmt(p.price)+'</b><span class="chg '+c+'">'+pct(p.chg)+'</span></div>'+
+        '</div>'+
+        '<p class="pk-reason">'+esc(p.reason)+'</p>'+
+        '<div class="pk-foot">'+
+          '<span class="pk-tr">목표 <b class="up">'+fmt(p.target)+'</b> '+tp+'</span>'+
+          '<span class="pk-tr">손절 <b class="down">'+fmt(p.stop)+'</b> '+sp+'</span>'+
+          '<a class="naver" href="'+esc(p.url)+'" target="_blank" rel="noopener">네이버 증권 ↗</a>'+
+        '</div>'+
+      '</div></article>';
+  }
+
+  function renderPicks(){
+    var m = DATA.meta || {};
+    var ti = DATA.top_intraday || [], tc = DATA.top_closing || [];
+    document.getElementById("pickIntraday").querySelector(".listtop").innerHTML =
+      ti.length ? ti.map(pickRow).join("") : '<div class="empty" style="padding:20px 0">오늘은 장중 조건을 통과한 종목이 없습니다.</div>';
+    document.getElementById("pickClosing").querySelector(".listtop").innerHTML =
+      tc.length ? tc.map(pickRow).join("") : '<div class="empty" style="padding:20px 0">오늘은 종가베팅 조건을 통과한 종목이 없습니다.</div>';
+    document.getElementById("picksSub").textContent =
+      (m.tradeDate || "") + " " + (m.scannedAt ? m.scannedAt.slice(11) : "") + " 스캔 · 장중·종가베팅 각 5종목";
+    var note = m.pickNote || {};
+    document.getElementById("picksLegend").innerHTML =
+      "<b style='color:#8b96a8'>선정 기준</b> · 🚀 " + esc(note.intraday || "") +
+      "<br>💰 " + esc(note.closing || "") +
+      "<br>목표·손절: 장중은 1:2 ATR 기준, 종가베팅은 익일 +4% / -3% 규칙.";
+    document.getElementById("fullCount").textContent =
+      fmt(m.signalStocks) + "개 · 신호 " + fmt(m.signals) + "건";
+  }
+
+  document.getElementById("picksTabs").addEventListener("click", function(e){
+    var b = e.target.closest(".pt"); if(!b) return;
+    var k = b.dataset.p, tabs = e.currentTarget;
+    tabs.querySelectorAll(".pt").forEach(function(x){ x.classList.toggle("on", x===b); });
+    document.querySelectorAll(".pick-col").forEach(function(col){
+      col.classList.toggle("on", col.dataset.p === k);
+    });
+  });
 
   function countOf(k){
     return (DATA.stocks||[]).filter(function(s){
