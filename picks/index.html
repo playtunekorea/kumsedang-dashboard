@@ -931,7 +931,7 @@
     var h = "";
     if (currentTab === "news"){
       h += '<div class="group"><span class="mk">MARKET BRIEF</span><h2>장세 주요 뉴스</h2>' +
-           '<em>' + esc(P.tradeDateLabel) + ' 마감 기준 · ' + P.news.length + '건</em></div>';
+           '<em>' + esc(P.tradeDateLabel) + ' ' + (scanLabel() === "장중 스캔" ? "장중 기준" : "마감 기준") + ' · ' + P.news.length + '건</em></div>';
       h += '<div class="news">' + P.news.map(newsHtml).join("") + '</div>';
       h += '<p class="feednote">제목·요약은 실제 보도 내용을 줄인 것이며, 다음 거래일 테마 판단의 참고용입니다. ' +
            '테마성 급등은 다음 날 차익실현 매물이 나올 수 있습니다.</p>';

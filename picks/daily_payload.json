@@ -176,7 +176,7 @@
    "flag": "상한가 근접 · 소액만",
    "value": 3247,
    "valueRank": 5,
-   "closePct": 99.5,
+   "closePct": null,
    "target": 10327,
    "stop": 9632,
    "targetPct": 4.0,
