@@ -88,8 +88,22 @@ header.top{
 .idx b{font-size:13px;color:var(--txt);font-variant-numeric:tabular-nums}
 .idx .chg{font-weight:700;font-variant-numeric:tabular-nums}
 
-main{padding:16px 0 40px}
-.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+/* 실시간 시세 바 */
+.rt-strip{display:flex;align-items:center;gap:7px;padding:0 16px 11px;max-width:1180px;margin:0 auto;font-size:11.5px;color:var(--muted);min-height:28px}
+.rt-strip .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);flex:0 0 auto;box-shadow:0 0 8px var(--green);animation:rtpulse 2.2s ease-in-out infinite}
+.rt-strip.stale .pulse{background:var(--gold);box-shadow:none;animation:none}
+.rt-strip.err .pulse{background:var(--up);box-shadow:none;animation:none}
+.rt-strip #rtStatus{font-variant-numeric:tabular-nums;color:#b7c2d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-strip .rt-btn{
+  flex:0 0 auto;margin-left:auto;height:27px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+  background:#131b26;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.rt-strip .rt-btn:active{transform:scale(.96)}
+.rt-strip .rt-btn[disabled]{opacity:.5;cursor:default}
+@keyframes rtpulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.rt-strip .pulse{animation:none}}
+
+main{padding:16px 0 40px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .sm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
 .sm span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
 .sm b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -279,6 +293,11 @@ select.sort{
       <button class="lock-btn" id="lockBtn" title="잠금">🔒 <span>잠금</span></button>
     </div>
     <div class="idx-row" id="idxRow"></div>
+    <div class="rt-strip" id="rtStrip">
+      <span class="pulse"></span>
+      <span id="rtStatus">실시간 시세 연결 중…</span>
+      <button class="rt-btn" id="rtBtn" type="button">🔄 시세 새로고침</button>
+    </div>
   </header>
 
   <main class="wrap">
@@ -462,6 +481,7 @@ select.sort{
       renderPicks();
       renderTabs();
       render();
+      rtRefresh();   // data.json 로드 직후 실시간 호가로 갱신
     }).catch(function(e){
       document.getElementById("list").innerHTML = '<div class="empty">데이터를 불러오지 못했습니다.<br><span style="font-size:11px;opacity:.7">' + esc(e.message) + '</span></div>';
     });
@@ -474,16 +494,23 @@ select.sort{
       (m.tradeDate || "") + " " + (m.scannedAt ? m.scannedAt.slice(11) : "") + " " +
       (names[m.mode] || "") + " · " + fmt(m.universe) + "종목 중 " + fmt(m.signalStocks) + "종목 포착";
 
-    var row = document.getElementById("idxRow");
-    row.innerHTML = (m.indices||[]).map(function(x){
-      var c = x.chg>0?"up":(x.chg<0?"down":"flat");
-      return '<div class="idx"><span>'+esc(x.name)+'</span><b>'+ (x.price!=null? x.price.toLocaleString("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2}) : "—") +'</b><span class="chg '+c+'">'+pct(x.chg)+'</span></div>';
-    }).join("") + '<div class="idx"><span>신호</span><b>'+fmt(m.signals)+'</b><span>건</span></div>';
+    renderIdxRow();
 
     document.getElementById("summary").innerHTML =
       '<div class="sm"><span>스캔 종목</span><b>'+fmt(m.universe)+'</b></div>'+
       '<div class="sm"><span>포착 종목</span><b>'+fmt(m.signalStocks)+'</b></div>'+
       '<div class="sm"><span>신호 건수</span><b>'+fmt(m.signals)+'</b></div>';
+  }
+
+  function renderIdxRow(){
+    if(!DATA) return;
+    var m = DATA.meta || {};
+    var row = document.getElementById("idxRow");
+    if(!row) return;
+    row.innerHTML = (m.indices||[]).map(function(x){
+      var c = x.chg>0?"up":(x.chg<0?"down":"flat");
+      return '<div class="idx"><span>'+esc(x.name)+'</span><b>'+ (x.price!=null? x.price.toLocaleString("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2}) : "—") +'</b><span class="chg '+c+'">'+pct(x.chg)+'</span></div>';
+    }).join("") + '<div class="idx"><span>신호</span><b>'+fmt(m.signals)+'</b><span>건</span></div>';
   }
 
   function pickRow(p){
@@ -496,7 +523,7 @@ select.sort{
       '<div class="pk-body">'+
         '<div class="pk-top">'+
           '<div class="pk-name">'+esc(p.name)+'<span class="mk '+esc(p.market)+'">'+esc(p.market)+'</span></div>'+
-          '<div class="pk-px"><b>'+fmt(p.price)+'</b><span class="chg '+c+'">'+pct(p.chg)+'</span></div>'+
+          '<div class="pk-px"><b data-px="'+esc(p.code)+'">'+fmt(p.price)+'</b><span class="chg '+c+'" data-chg="'+esc(p.code)+'">'+pct(p.chg)+'</span></div>'+
         '</div>'+
         '<p class="pk-reason">'+esc(p.reason)+'</p>'+
         '<div class="pk-foot">'+
@@ -584,11 +611,11 @@ select.sort{
       s.high52w ? '<span>52주고가 <em>'+fmt(s.high52w)+'</em></span>' : ''
     ].filter(Boolean).join("");
     var note = (s.notes && s.notes[0]) ? s.notes[0] : "";
-    return '<article class="card '+(hot?"hot":"cool")+'">'+
+    return '<article class="card '+(hot?"hot":"cool")+'" data-card="'+esc(s.code)+'">'+
       '<div class="c-top">'+
         '<div class="nm"><div class="name">'+esc(s.name)+'<span class="mk '+esc(s.market)+'">'+esc(s.market)+'</span></div>'+
         '<div class="code">'+esc(s.code)+'</div></div>'+
-        '<div class="px"><b>'+fmt(s.price)+'</b><span class="chg '+c+'">'+pct(s.chg)+'</span></div>'+
+        '<div class="px"><b data-px="'+esc(s.code)+'">'+fmt(s.price)+'</b><span class="chg '+c+'" data-chg="'+esc(s.code)+'">'+pct(s.chg)+'</span></div>'+
       '</div>'+
       '<div class="tags">'+tags+'</div>'+
       '<div class="trade">'+
@@ -623,6 +650,164 @@ select.sort{
 
   document.getElementById("q").addEventListener("input", function(e){ Q = e.target.value.trim(); render(); });
   document.getElementById("sort").addEventListener("change", render);
+
+  /* =========================================================
+     실시간 시세 — 네이버 금융 JSONP
+     · 잠금 해제 후 data.json 로드 직후, 그리고 새로고침 버튼·60초마다
+     · 실패·타임아웃(5초)이면 스캔 값을 그대로 두고 상태만 알린다
+     ========================================================= */
+  var RT_BASE = "https://polling.finance.naver.com/api/realtime?query=";
+  var RT_BATCH = 35, RT_TIMEOUT = 5000, RT_POLL_MS = 60000;
+  var rtSeq = 0, rtInFlight = false, rtAgain = false;
+  var RT_AT = "", RT_STATE = "init", QMAP = {};
+
+  function rtNow(){
+    var d = new Date();
+    function z(n){ return (n < 10 ? "0" : "") + n; }
+    return z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds());
+  }
+  function rtSign(rf){
+    return (rf === "1" || rf === "2") ? 1 : ((rf === "4" || rf === "5") ? -1 : 0);
+  }
+  function rtLoad(query, cb){
+    var name = "__rtcb" + (++rtSeq) + "_" + Date.now().toString(36);
+    var el = document.createElement("script");
+    var done = false, timer = null;
+    function finish(err, data){
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      if (el.parentNode) el.parentNode.removeChild(el);
+      try { delete window[name]; } catch(e){ window[name] = undefined; }
+      cb(err, data);
+    }
+    timer = setTimeout(function(){ finish(new Error("timeout")); }, RT_TIMEOUT);
+    window[name] = function(d){ finish(null, d); };
+    el.charset = "euc-kr";
+    el.async = true;
+    el.onerror = function(){ finish(new Error("script-error")); };
+    el.src = RT_BASE + encodeURIComponent(query) + "&_callback=" + name + "&_t=" + Date.now();
+    document.head.appendChild(el);
+  }
+  function rtFetch(codes, indices, cb){
+    var batches = [], i;
+    for (i = 0; i < codes.length; i += RT_BATCH){
+      var q = "SERVICE_ITEM:" + codes.slice(i, i + RT_BATCH).join(",");
+      if (i === 0 && indices.length) q = "SERVICE_INDEX:" + indices.join(",") + "|" + q;
+      batches.push(q);
+    }
+    if (!batches.length && indices.length) batches.push("SERVICE_INDEX:" + indices.join(","));
+    var out = { item: {}, index: {} }, left = batches.length, fails = 0;
+    if (!left){ cb(null, out); return; }
+    batches.forEach(function(query){
+      rtLoad(query, function(err, data){
+        if (!err){
+          var areas = (data && data.result) ? data.result.areas : null;
+          if (Array.isArray(areas)){
+            areas.forEach(function(a){
+              (a.datas || []).forEach(function(d){
+                if (!d || d.cd == null) return;
+                var rec = {
+                  price: (a.name === "SERVICE_INDEX") ? (Number(d.nv) / 100) : Number(d.nv),
+                  chg: rtSign(d.rf) * Math.abs(Number(d.cr) || 0),
+                  ms: String(d.ms || "")
+                };
+                if (a.name === "SERVICE_INDEX") out.index[d.cd] = rec;
+                else out.item[d.cd] = rec;
+              });
+            });
+          } else { err = new Error("bad-payload"); }
+        }
+        if (err) fails++;
+        if (--left === 0){
+          if (fails === batches.length) cb(new Error("all-failed"));
+          else cb(null, out);
+        }
+      });
+    });
+  }
+  function rtStatusText(){
+    var strip = document.getElementById("rtStrip"), txt = document.getElementById("rtStatus");
+    if (!strip || !txt) return;
+    if (RT_STATE === "live"){
+      strip.className = "rt-strip";
+      txt.textContent = "실시간 시세 반영 · " + RT_AT;
+    } else if (RT_STATE === "closed"){
+      strip.className = "rt-strip stale";
+      txt.textContent = "장마감 시세 반영 · " + RT_AT;
+    } else if (RT_STATE === "error"){
+      strip.className = "rt-strip err";
+      txt.textContent = "실시간 시세 연결 실패 · 스캔 값 유지" + (RT_AT ? " · " + RT_AT : "");
+    }
+  }
+  function paintQuotes(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-px]"), function(el){
+      var rec = QMAP[el.getAttribute("data-px")]; if (!rec) return;
+      el.textContent = fmt(rec.price);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-chg]"), function(el){
+      var rec = QMAP[el.getAttribute("data-chg")]; if (!rec) return;
+      el.textContent = pct(rec.chg);
+      el.className = "chg " + cls(rec.chg);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-card]"), function(el){
+      var rec = QMAP[el.getAttribute("data-card")]; if (!rec) return;
+      el.classList.toggle("hot", rec.chg > 0);
+      el.classList.toggle("cool", !(rec.chg > 0));
+    });
+  }
+  function rtApply(out){
+    var firstItem = null, k;
+    for (k in out.item){ if (out.item.hasOwnProperty(k)){ firstItem = out.item[k]; break; } }
+    var ms = (out.index.KOSPI && out.index.KOSPI.ms) || (firstItem ? firstItem.ms : "");
+    RT_AT = rtNow();
+    RT_STATE = (ms === "CLOSE") ? "closed" : (ms ? "live" : "error");
+    QMAP = {};
+    function put(o){
+      if (!o || !o.code) return;
+      var q = out.item[o.code];
+      if (q && q.price > 0){ o.price = q.price; o.chg = q.chg; }
+      QMAP[o.code] = { price: o.price, chg: o.chg };
+    }
+    (DATA.stocks || []).forEach(put);
+    (DATA.top_intraday || []).forEach(put);
+    (DATA.top_closing || []).forEach(put);
+    ((DATA.meta && DATA.meta.indices) || []).forEach(function(x){
+      var q = out.index[/코스닥/.test(x.name) ? "KOSDAQ" : "KOSPI"];
+      if (q && q.price > 0){ x.price = q.price; x.chg = q.chg; }
+    });
+    renderIdxRow();
+    paintQuotes();
+    rtStatusText();
+  }
+  function rtRefresh(){
+    if (!DATA) return;
+    if (rtInFlight){ rtAgain = true; return; }
+    rtInFlight = true;
+    var btn = document.getElementById("rtBtn");
+    if (btn) btn.disabled = true;
+    var codes = [], seen = {};
+    function add(o){ if (o && o.code && !seen[o.code]){ seen[o.code] = 1; codes.push(o.code); } }
+    (DATA.stocks || []).forEach(add);
+    (DATA.top_intraday || []).forEach(add);
+    (DATA.top_closing || []).forEach(add);
+    rtFetch(codes, ["KOSPI", "KOSDAQ"], function(err, out){
+      rtInFlight = false;
+      if (btn) btn.disabled = false;
+      if (err || !out){ RT_AT = rtNow(); RT_STATE = "error"; rtStatusText(); }
+      else rtApply(out);
+      if (rtAgain){ rtAgain = false; rtRefresh(); }
+    });
+  }
+
+  document.getElementById("rtBtn").addEventListener("click", function(){ rtRefresh(); });
+  setInterval(function(){
+    if (document.hidden || rtInFlight || app.hidden) return;
+    rtRefresh();
+  }, RT_POLL_MS);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden && !app.hidden && DATA) rtRefresh();
+  });
 })();
 </script>
 </body>

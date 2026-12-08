@@ -194,6 +194,8 @@
     font-size:17px;font-weight:700;letter-spacing:-.03em;line-height:1.15;
   }
   .quote .chg{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:600}
+  .quote .vs{display:block;margin-top:2px;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);white-space:nowrap}
+  .quote .vs:empty{display:none}
 
   .badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
   .strat{
@@ -288,6 +290,34 @@
     margin:12px 0 0;font-size:11px;color:var(--ink-3);line-height:1.6;
   }
 
+  /* ---------- live quote bar ---------- */
+  .livebar{
+    display:flex;align-items:center;gap:8px;
+    margin-top:10px;padding:8px 11px;min-height:38px;
+    background:var(--panel);border:1px solid var(--line);
+    font-size:11.5px;color:var(--ink-2);
+  }
+  .livebar .pulse{
+    width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto;
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  .livebar.stale .pulse{background:var(--gold);animation:none}
+  .livebar.err .pulse{background:var(--warn);animation:none}
+  .livebar #rtStatus{
+    font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.02em;
+    color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .rt-btn{
+    appearance:none;cursor:pointer;flex:0 0 auto;margin-left:auto;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
+    font-family:Pretendard,sans-serif;font-size:11px;font-weight:600;
+    padding:0 9px;min-height:29px;border-radius:2px;white-space:nowrap;
+  }
+  .rt-btn:active{transform:scale(.97)}
+  .rt-btn[disabled]{opacity:.5;cursor:default}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  @media (prefers-reduced-motion:reduce){ .livebar .pulse{animation:none} }
+
   /* ---------- footer ---------- */
   footer{
     margin-top:26px;padding-top:12px;border-top:1px solid var(--line);
@@ -307,6 +337,11 @@
     <h1>오늘의 단타 <span class="num">TOP 10</span></h1>
     <p class="kicker" id="kicker"></p>
     <div class="stampline" id="stamp"></div>
+    <div class="livebar" id="livebar">
+      <span class="pulse"></span>
+      <span id="rtStatus">시세 연결 중…</span>
+      <button class="rt-btn" id="rtBtn" type="button">🔄 시세 새로고침</button>
+    </div>
     <div class="strip" id="strip"></div>
     <div class="oneline" id="oneline"></div>
   </header>
@@ -552,6 +587,18 @@
   }
   function dirClass(n){ return n > 0 ? "up" : (n < 0 ? "down" : "flat"); }
 
+  /* 현재가·등락률 — 실시간 값이 있으면 실시간, 없으면 스캔값 */
+  function rtPrice(p){ return (p && p.rtPrice != null) ? p.rtPrice : (p ? p.price : 0); }
+  function rtChg(p){ return (p && p.rtChg != null) ? p.rtChg : (p ? p.chg : 0); }
+  function vsPct(p){
+    if (!p || p.rtPrice == null || !p.price) return 0;
+    return (p.rtPrice - p.price) / p.price * 100;
+  }
+  /* 진입 기준가와 전일 종가가 같아 등락률과 겹치는 경우엔 기준가 대비 줄을 숨긴다 */
+  function showVs(p){
+    return p && p.rtPrice != null && Math.abs(vsPct(p) - rtChg(p)) >= 0.03;
+  }
+
   /* ---------------- payload ---------------- */
   function pickPayload(){
     var raw = lsGet(K_PAYLOAD);
@@ -594,7 +641,7 @@
         flag: x.flag || "",
         value: x.value === undefined ? null : Number(x.value),
         valueRank: x.valueRank === undefined ? null : Number(x.valueRank),
-        closePct: x.closePct === undefined ? null : Number(x.closePct),
+        closePct: (x.closePct === undefined || x.closePct === null || x.closePct === "") ? null : Number(x.closePct),
         target: Number(x.target) || 0,
         stop: Number(x.stop) || 0,
         targetPct: Number(x.targetPct) || 0,
@@ -627,16 +674,26 @@
     var strip = document.getElementById("strip");
     var h = "";
     P.indices.forEach(function(ix){
+      var cd = (String(ix.name).indexOf("코스닥") >= 0) ? "KOSDAQ" : "KOSPI";
+      var q = (RTI && RTI[cd]) ? RTI[cd] : null;
+      var price = q ? q.price : ix.price;
+      var chg = q ? q.chg : ix.chg;
+      var sub;
+      if (q && RT_STATE !== "error"){
+        sub = (RT_STATE === "closed" ? "장마감 종가" : "장중 실시간") + " · " + RT_AT;
+      } else {
+        sub = (ix.chg < 0 ? "하락 마감" : "상승 마감") + " · 스캔값";
+      }
       h += '<div class="cell">' +
              '<div class="lbl">' + esc(ix.name) + '</div>' +
-             '<div class="valrow"><span class="val">' + num(ix.price) + '</span>' +
-               '<span class="chg ' + dirClass(ix.chg) + '">' + pct(ix.chg) + '</span></div>' +
-             '<div class="sub">' + (ix.chg < 0 ? "하락 마감" : "상승 마감") + ' · 장마감</div>' +
+             '<div class="valrow"><span class="val">' + num(price) + '</span>' +
+               '<span class="chg ' + dirClass(chg) + '">' + pct(chg) + '</span></div>' +
+             '<div class="sub">' + sub + '</div>' +
            '</div>';
     });
     var tapeTxt = P.tape.map(function(t){ return esc(t.k) + " " + esc(t.v); }).join(" · ");
     h += '<div class="cell" style="grid-column:1/-1">' +
-           '<div class="lbl">시장 테이프</div>' +
+           '<div class="lbl">시장 테이프 · 스캔 기준</div>' +
            '<div class="sub" style="margin-top:3px;font-size:11.5px">' + tapeTxt + '</div>' +
            '<div class="sub" style="margin-top:2px">' + esc(P.flow) + '</div>' +
          '</div>';
@@ -682,8 +739,9 @@
           '</div>' +
         '</div>' +
         '<div class="quote">' +
-          '<strong>' + num(p.price) + '</strong>' +
-          '<span class="chg ' + dirClass(p.chg) + '">' + pct(p.chg) + '</span>' +
+          '<strong data-px="' + esc(p.code) + '">' + num(rtPrice(p)) + '</strong>' +
+          '<span class="chg ' + dirClass(rtChg(p)) + '" data-chg="' + esc(p.code) + '">' + pct(rtChg(p)) + '</span>' +
+          '<span class="vs ' + dirClass(vsPct(p)) + '" data-vs="' + esc(p.code) + '">' + (showVs(p) ? "기준가 대비 " + pct(vsPct(p)) : "") + '</span>' +
         '</div>' +
       '</div>' +
 
@@ -867,6 +925,173 @@
      - 실패(오프라인·404·형식 오류): 내장 기본값(localStorage 우선) 그대로 유지
      - 관심★·메모 localStorage 키는 건드리지 않는다
      ========================================================= */
+  /* =========================================================
+     실시간 시세 — 페이지를 열 때·새로고침할 때 네이버 금융 JSONP 로
+     현재가·등락률·코스피/코스닥 지수를 바로 당겨 채운다.
+     · 진입가/손절/목표는 스캔 시점 값 그대로 두고, 우측 상단만 실시간
+     · 실패·타임우트(5초)면 스캔 값을 그대로 두고 상태만 알린다
+     ========================================================= */
+  var RT_BASE = "https://polling.finance.naver.com/api/realtime?query=";
+  var RT_BATCH = 35;
+  var RT_TIMEOUT = 5000;
+  var RT_POLL_MS = 60000;
+  var rtSeq = 0, rtInFlight = false, rtAgain = false;
+  var RTI = null;          // { KOSPI:{price,chg,ms}, KOSDAQ:{...} }
+  var RT_AT = "";
+  var RT_STATE = "init";   // init | live | closed | error
+
+  function rtNow(){
+    var d = new Date();
+    function z(n){ return (n < 10 ? "0" : "") + n; }
+    return z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds());
+  }
+  /* rf: 1·2 상승 / 3 보합 / 4·5 하락 — cr 은 절대값으로 오므로 부호를 직접 붙인다 */
+  function rtSign(rf){
+    return (rf === "1" || rf === "2") ? 1 : ((rf === "4" || rf === "5") ? -1 : 0);
+  }
+
+  function rtLoad(query, cb){
+    var name = "__rtcb" + (++rtSeq) + "_" + Date.now().toString(36);
+    var el = document.createElement("script");
+    var done = false, timer = null;
+    function finish(err, data){
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      if (el.parentNode) el.parentNode.removeChild(el);
+      try { delete window[name]; } catch(e){ window[name] = undefined; }
+      cb(err, data);
+    }
+    timer = setTimeout(function(){ finish(new Error("timeout")); }, RT_TIMEOUT);
+    window[name] = function(d){ finish(null, d); };
+    el.charset = "euc-kr";
+    el.async = true;
+    el.onerror = function(){ finish(new Error("script-error")); };
+    el.src = RT_BASE + encodeURIComponent(query) +
+             "&_callback=" + name + "&_t=" + Date.now();
+    document.head.appendChild(el);
+  }
+
+  function rtFetch(codes, indices, cb){
+    var batches = [], i;
+    for (i = 0; i < codes.length; i += RT_BATCH){
+      var q = "SERVICE_ITEM:" + codes.slice(i, i + RT_BATCH).join(",");
+      if (i === 0 && indices.length) q = "SERVICE_INDEX:" + indices.join(",") + "|" + q;
+      batches.push(q);
+    }
+    if (!batches.length && indices.length) batches.push("SERVICE_INDEX:" + indices.join(","));
+    var out = { item: {}, index: {} };
+    var left = batches.length, fails = 0;
+    if (!left){ cb(null, out); return; }
+    batches.forEach(function(query){
+      rtLoad(query, function(err, data){
+        if (!err){
+          var areas = (data && data.result) ? data.result.areas : null;
+          if (Array.isArray(areas)){
+            areas.forEach(function(a){
+              (a.datas || []).forEach(function(d){
+                if (!d || d.cd == null) return;
+                var rec = {
+                  price: (a.name === "SERVICE_INDEX") ? (Number(d.nv) / 100) : Number(d.nv),
+                  chg: rtSign(d.rf) * Math.abs(Number(d.cr) || 0),
+                  ms: String(d.ms || "")
+                };
+                if (a.name === "SERVICE_INDEX") out.index[d.cd] = rec;
+                else out.item[d.cd] = rec;
+              });
+            });
+          } else { err = new Error("bad-payload"); }
+        }
+        if (err) fails++;
+        if (--left === 0){
+          if (fails === batches.length) cb(new Error("all-failed"));
+          else cb(null, out);
+        }
+      });
+    });
+  }
+
+  function rtStatus(){
+    var bar = document.getElementById("livebar");
+    var txt = document.getElementById("rtStatus");
+    if (!bar || !txt) return;
+    if (RT_STATE === "live" || RT_STATE === "closed"){
+      bar.className = "livebar" + (RT_STATE === "closed" ? " stale" : "");
+      txt.textContent = (RT_STATE === "closed" ? "장마감 종가" : "장중 실시간") + " · " + RT_AT;
+    } else if (RT_STATE === "error"){
+      bar.className = "livebar err";
+      txt.textContent = "시세 연결 실패 · 스캔 값 유지" + (RT_AT ? " · " + RT_AT : "");
+    } else {
+      bar.className = "livebar";
+      txt.textContent = "시세 연결 중…";
+    }
+  }
+
+  function rtApply(out){
+    var firstItem = null, k;
+    for (k in out.item){ if (out.item.hasOwnProperty(k)){ firstItem = out.item[k]; break; } }
+    var ms = (out.index.KOSPI && out.index.KOSPI.ms) || (firstItem ? firstItem.ms : "");
+    RTI = out.index;
+    RT_AT = rtNow();
+    RT_STATE = (ms === "CLOSE") ? "closed" : (ms ? "live" : "error");
+    P.picks.forEach(function(p){
+      var q = out.item[p.code];
+      if (q && q.price > 0){ p.rtPrice = q.price; p.rtChg = q.chg; }
+    });
+    renderHeader();
+    paintQuotes();
+    rtStatus();
+  }
+
+  function paintQuotes(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-px]"), function(el){
+      var code = el.getAttribute("data-px");
+      var p = null;
+      for (var i = 0; i < P.picks.length; i++){ if (P.picks[i].code === code){ p = P.picks[i]; break; } }
+      if (!p) return;
+      el.textContent = num(rtPrice(p));
+      var box = el.parentNode;
+      var chgEl = box.querySelector("[data-chg]");
+      if (chgEl){
+        chgEl.textContent = pct(rtChg(p));
+        chgEl.className = "chg " + dirClass(rtChg(p));
+      }
+      var vsEl = box.querySelector("[data-vs]");
+      if (vsEl){
+        if (showVs(p)){
+          vsEl.textContent = "기준가 대비 " + pct(vsPct(p));
+          vsEl.className = "vs " + dirClass(vsPct(p));
+        } else {
+          vsEl.textContent = "";
+          vsEl.className = "vs";
+        }
+      }
+    });
+  }
+
+  function rtRefresh(){
+    if (rtInFlight){ rtAgain = true; return; }
+    rtInFlight = true;
+    var btn = document.getElementById("rtBtn");
+    if (btn) btn.disabled = true;
+    var codes = [], seen = {};
+    (P.picks || []).forEach(function(p){
+      if (p && p.code && !seen[p.code]){ seen[p.code] = 1; codes.push(p.code); }
+    });
+    rtFetch(codes, ["KOSPI", "KOSDAQ"], function(err, out){
+      rtInFlight = false;
+      if (btn) btn.disabled = false;
+      if (err || !out){
+        RT_AT = rtNow();
+        RT_STATE = "error";
+        rtStatus();
+      } else {
+        rtApply(out);
+      }
+      if (rtAgain){ rtAgain = false; rtRefresh(); }
+    });
+  }
+
   var WEB_PAYLOAD_URL = "./daily_payload.json";
   var webPayloadState = "pending";
   var webRetry = 0;
@@ -890,6 +1115,7 @@
       renderHeader();
       render();
       renderFooter();
+      rtRefresh(); // 새 payload 의 종목코드로 실시간 호가를 다시 당긴다
       return true;
     } catch(e){
       webPayloadState = "fallback";
@@ -918,6 +1144,24 @@
   }
 
   loadWebPayload();
+
+  /* ---------------- 실시간 시세 시작 ---------------- */
+  document.getElementById("rtBtn").addEventListener("click", function(){
+    rtRefresh();
+  });
+  rtStatus();
+  rtRefresh();
+
+  // 화면을 보고 있는 동안에만 60초마다 조용히 갱신
+  setInterval(function(){
+    if (document.hidden || rtInFlight) return;
+    rtRefresh();
+  }, RT_POLL_MS);
+
+  // 다른 앱/탭에 있다가 돌아오면 즉시 최신 호가로
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden && RT_STATE !== "init") rtRefresh();
+  });
 })();
 </script>
 </body>
