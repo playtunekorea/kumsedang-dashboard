@@ -93,15 +93,77 @@ header.top{
 .rt-strip .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);flex:0 0 auto;box-shadow:0 0 8px var(--green);animation:rtpulse 2.2s ease-in-out infinite}
 .rt-strip.stale .pulse{background:var(--gold);box-shadow:none;animation:none}
 .rt-strip.err .pulse{background:var(--up);box-shadow:none;animation:none}
-.rt-strip #rtStatus{font-variant-numeric:tabular-nums;color:#b7c2d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-strip #rtStatus{flex:1 1 auto;min-width:0;font-variant-numeric:tabular-nums;color:#b7c2d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt-strip .rt-btn{
-  flex:0 0 auto;margin-left:auto;height:27px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+  flex:0 0 auto;margin-left:0;height:27px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
   background:#131b26;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;
 }
 .rt-strip .rt-btn:active{transform:scale(.96)}
 .rt-strip .rt-btn[disabled]{opacity:.5;cursor:default}
 @keyframes rtpulse{0%,100%{opacity:1}50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.rt-strip .pulse{animation:none}}
+
+/* ---------------- 토큰비 후원 ---------------- */
+.support-btn{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:27px;padding:0 10px;border-radius:9px;
+  border:1px solid rgba(245,185,66,.42);background:linear-gradient(180deg,#3a2c10,#2a1f0b);color:#f7cd74;
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;
+}
+.support-btn:active{transform:scale(.96)}
+.support-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+.modal-back{
+  position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(3,6,10,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.modal-back.open{display:flex}
+.modal{
+  width:100%;max-width:376px;max-height:calc(100vh - 36px);overflow:auto;outline:none;
+  background:linear-gradient(180deg,#16202d,#101821);border:1px solid #263141;border-radius:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.05);
+  padding:20px 20px 18px;animation:rise .25s cubic-bezier(.2,.7,.3,1);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.modal-eyebrow{
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6f7c90;
+}
+.modal-x{
+  flex:0 0 auto;appearance:none;border:0;background:transparent;color:#7b879a;cursor:pointer;
+  width:30px;height:30px;margin:-8px -8px 0 0;border-radius:9px;display:grid;place-items:center;font-size:19px;line-height:1;
+}
+.modal-x:hover{background:#1a2431;color:var(--txt)}
+.modal h2{margin:8px 0 7px;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.32}
+.modal-lede{margin:0 0 15px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.acct{background:#0d141d;border:1px solid #1f2937;border-radius:14px;padding:3px 13px}
+.acct-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #1e2836}
+.acct-row:last-child{border-bottom:0}
+.acct-row span{flex:0 0 auto;font-size:11px;color:var(--dim);letter-spacing:.04em}
+.acct-row strong{font-size:13.5px;font-weight:700}
+.acct-row .no{
+  font-size:17px;font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums;color:#f5c765;
+  -webkit-user-select:all;user-select:all;
+}
+.sup-copy{
+  width:100%;margin-top:13px;height:45px;border-radius:12px;border:1px solid #2f5c94;cursor:pointer;
+  background:linear-gradient(180deg,#2f6fd0,#1f4fa5);color:#fff;
+  font-size:14px;font-weight:800;letter-spacing:-.01em;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 8px 18px -10px rgba(59,130,246,.9);
+}
+.sup-copy:active{transform:scale(.99)}
+.sup-copy.done{background:linear-gradient(180deg,#1b4a34,#143a29);border-color:#2b6b4c;color:#8ff0b8;box-shadow:none}
+.sup-note{min-height:17px;margin:9px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--dim)}
+.sup-close{
+  width:100%;margin-top:11px;height:42px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:#131b26;color:var(--muted);font-size:13px;font-weight:700;
+}
+.sup-close:hover{color:var(--txt);border-color:#2b3a4d}
+body.sup-open{overflow:hidden}
+@media (max-width:420px){
+  .support-btn{font-size:10.5px;padding:0 8px}
+  .rt-strip .rt-btn{font-size:10.5px;padding:0 8px}
+  .rt-strip{gap:6px}
+}
 
 main{padding:16px 0 40px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .sm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
@@ -297,6 +359,7 @@ select.sort{
       <span class="pulse"></span>
       <span id="rtStatus">실시간 시세 연결 중…</span>
       <button class="rt-btn" id="rtBtn" type="button">🔄 시세 새로고침</button>
+      <button class="support-btn" id="supOpen" type="button">☕ 토큰비 후원하기</button>
     </div>
   </header>
 
@@ -358,6 +421,26 @@ select.sort{
       <b>데이터</b> = 네이버 금융 일봉·시세(비공식 무료 API). 장중 스캔은 마감 전까지 수치가 바뀝니다.
     </div>
   </main>
+</div>
+
+<!-- ================= 토큰비 후원 ================= -->
+<div class="modal-back" id="supBack">
+  <div class="modal" id="supModal" role="dialog" aria-modal="true" aria-labelledby="supTitle" aria-describedby="supLede" tabindex="-1">
+    <div class="modal-head">
+      <div class="modal-eyebrow">Support · AI token</div>
+      <button class="modal-x" id="supX" type="button" aria-label="후원 안내 닫기">×</button>
+    </div>
+    <h2 id="supTitle">☕ AI 토큰비 후원하기</h2>
+    <p class="modal-lede" id="supLede">매일 장중·장마감 종목 분석과 실시간 시세 서버·AI 토큰 운영에 쓰입니다.</p>
+    <div class="acct">
+      <div class="acct-row"><span>은행</span><strong>우리은행</strong></div>
+      <div class="acct-row"><span>계좌번호</span><strong class="no" id="supNo">1002-931-103696</strong></div>
+      <div class="acct-row"><span>예금주</span><strong>배태화</strong></div>
+    </div>
+    <button class="sup-copy" id="supCopy" type="button">📋 계좌번호 복사</button>
+    <p class="sup-note" id="supNote" role="status" aria-live="polite">복사한 뒤 은행 앱에 붙여넣어 주세요.</p>
+    <button class="sup-close" id="supClose" type="button">닫기</button>
+  </div>
 </div>
 
 <script>
@@ -807,6 +890,131 @@ select.sort{
   }, RT_POLL_MS);
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && !app.hidden && DATA) rtRefresh();
+  });
+})();
+</script>
+<script>
+/* =========================================================
+   토큰비 후원 모달 — 열기/닫기(버튼·ESC·배경), 계좌번호 복사
+   ========================================================= */
+(function(){
+  "use strict";
+  var ACCT = "1002-931-103696";
+  var back = document.getElementById("supBack");
+  var openBtn = document.getElementById("supOpen");
+  if (!back || !openBtn) return;
+  var modal = document.getElementById("supModal");
+  var xBtn = document.getElementById("supX");
+  var closeBtn = document.getElementById("supClose");
+  var copyBtn = document.getElementById("supCopy");
+  var note = document.getElementById("supNote");
+  var noEl = document.getElementById("supNo");
+  var lastFocus = null, timer = null;
+
+  function noteDefault(){ note.textContent = "복사한 뒤 은행 앱에 붙여넣어 주세요."; }
+  function resetCopy(){
+    if (timer) { clearTimeout(timer); timer = null; }
+    copyBtn.classList.remove("done");
+    copyBtn.textContent = "📋 계좌번호 복사";
+    noteDefault();
+  }
+  function isOpen(){ return back.classList.contains("open"); }
+  function open(){
+    if (isOpen()) return;
+    lastFocus = document.activeElement;
+    resetCopy();
+    back.classList.add("open");
+    document.body.classList.add("sup-open");
+    try { modal.focus({ preventScroll: true }); } catch(e){ modal.focus(); }
+  }
+  function close(){
+    if (!isOpen()) return;
+    back.classList.remove("open");
+    document.body.classList.remove("sup-open");
+    resetCopy();
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch(e){ lastFocus.focus(); } }
+  }
+
+  function selectAccount(){
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(noEl);
+      var s = window.getSelection();
+      s.removeAllRanges(); s.addRange(r);
+    } catch(e){}
+  }
+  function legacyCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+    } catch(e){ ok = false; }
+    if (ta.parentNode) ta.parentNode.removeChild(ta);
+    return ok;
+  }
+  function copyText(text){
+    return new Promise(function(resolve, reject){
+      var canClipboard = !!(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext);
+      if (canClipboard){
+        navigator.clipboard.writeText(text).then(resolve, function(){
+          legacyCopy(text) ? resolve() : reject(new Error("copy failed"));
+        });
+      } else {
+        legacyCopy(text) ? resolve() : reject(new Error("copy failed"));
+      }
+    });
+  }
+
+  function onCopied(){
+    copyBtn.classList.add("done");
+    copyBtn.textContent = "✓ 복사되었습니다";
+    note.textContent = "복사되었습니다 · 은행 앱에 붙여넣어 주세요.";
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function(){
+      copyBtn.classList.remove("done");
+      copyBtn.textContent = "📋 계좌번호 복사";
+      noteDefault();
+      timer = null;
+    }, 2600);
+  }
+
+  openBtn.addEventListener("click", open);
+  xBtn.addEventListener("click", close);
+  closeBtn.addEventListener("click", close);
+  back.addEventListener("click", function(e){ if (e.target === back) close(); });
+  noEl.addEventListener("click", selectAccount);
+
+  copyBtn.addEventListener("click", function(){
+    copyText(ACCT).then(onCopied, function(){
+      note.textContent = "자동 복사가 막혔어요. 계좌번호를 길게 눌러 복사해 주세요.";
+      selectAccount();
+    });
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (!isOpen()) return;
+    if (e.key === "Escape" || e.key === "Esc"){ e.preventDefault(); close(); return; }
+    if (e.key === "Tab"){
+      var f = Array.prototype.filter.call(
+        modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"),
+        function(el){ return !el.disabled && el.offsetParent !== null; }
+      );
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === modal)){
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last){
+        e.preventDefault(); first.focus();
+      }
+    }
   });
 })();
 </script>
