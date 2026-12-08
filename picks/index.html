@@ -401,6 +401,7 @@
     .support-btn{font-size:10.5px;padding:0 8px}
     .rt-btn{font-size:10.5px;padding:0 8px}
     .livebar{gap:6px}
+    .livebar #rtStatus .ts{display:none}
   }
 
   /* ---------- footer ---------- */
@@ -1119,16 +1120,19 @@
     });
   }
 
+  /* 시각은 데스크톱에서만 노출 (좁은 화면은 상태 문구만) */
+  function rtStamp(t){ return t ? '<span class="ts"> · ' + t + "</span>" : ""; }
+
   function rtStatus(){
     var bar = document.getElementById("livebar");
     var txt = document.getElementById("rtStatus");
     if (!bar || !txt) return;
     if (RT_STATE === "live" || RT_STATE === "closed"){
       bar.className = "livebar" + (RT_STATE === "closed" ? " stale" : "");
-      txt.textContent = (RT_STATE === "closed" ? "장마감 종가" : "장중 실시간") + " · " + RT_AT;
+      txt.innerHTML = (RT_STATE === "closed" ? "장마감 종가" : "장중 실시간") + rtStamp(RT_AT);
     } else if (RT_STATE === "error"){
       bar.className = "livebar err";
-      txt.textContent = "시세 연결 실패 · 스캔 값 유지" + (RT_AT ? " · " + RT_AT : "");
+      txt.innerHTML = "시세 연결 실패 · 스캔 값 유지" + rtStamp(RT_AT);
     } else {
       bar.className = "livebar";
       txt.textContent = "시세 연결 중…";

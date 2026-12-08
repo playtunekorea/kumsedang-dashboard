@@ -163,6 +163,7 @@ body.sup-open{overflow:hidden}
   .support-btn{font-size:10.5px;padding:0 8px}
   .rt-strip .rt-btn{font-size:10.5px;padding:0 8px}
   .rt-strip{gap:6px}
+  .rt-strip #rtStatus .ts{display:none}
 }
 
 main{padding:16px 0 40px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
@@ -809,18 +810,19 @@ select.sort{
       });
     });
   }
+  function rtStamp(t){ return t ? '<span class="ts"> · ' + t + "</span>" : ""; }
   function rtStatusText(){
     var strip = document.getElementById("rtStrip"), txt = document.getElementById("rtStatus");
     if (!strip || !txt) return;
     if (RT_STATE === "live"){
       strip.className = "rt-strip";
-      txt.textContent = "실시간 시세 반영 · " + RT_AT;
+      txt.innerHTML = "실시간 시세 반영" + rtStamp(RT_AT);
     } else if (RT_STATE === "closed"){
       strip.className = "rt-strip stale";
-      txt.textContent = "장마감 시세 반영 · " + RT_AT;
+      txt.innerHTML = "장마감 시세 반영" + rtStamp(RT_AT);
     } else if (RT_STATE === "error"){
       strip.className = "rt-strip err";
-      txt.textContent = "실시간 시세 연결 실패 · 스캔 값 유지" + (RT_AT ? " · " + RT_AT : "");
+      txt.innerHTML = "실시간 시세 연결 실패 · 스캔 값 유지" + rtStamp(RT_AT);
     }
   }
   function paintQuotes(){
