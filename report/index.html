@@ -3509,7 +3509,7 @@ ol.rep-list { padding-left: 19px; }
     var inner =
       rptH3('05', '선택한 관심 주제 핵심 조언')
       + tpBlocks + tpNotice
-      + '<p class="rep-note">모든 주제에 함께 적용되는 팁 — 약한 ' + esc(rptEl(c.weak0)) + ' 기운을 ' + esc(RPT_ELEM[c.weak0].need) + '으로 채워 주세요.</p>'
+      + '<p class="rep-note">모든 주제에 함께 적용되는 팁 — 약한 ' + esc(rptEl(c.weak0)) + ' 기운 채우는 법: ' + esc(RPT_ELEM[c.weak0].need) + '.</p>'
       + rptH3('06', yp.year + '년 ' + yp.label + '년 · 올해 실천 요약')
       + '<p class="rep-p">' + esc(yearLine) + '</p>'
       + rptList(actions.map(function (a) { return esc(a); }));
@@ -3524,7 +3524,7 @@ ol.rep-list { padding-left: 19px; }
       return '<li><b>' + g + '</b> ' + c.groups[g] + '개</li>';
     }).join('');
     var secLine = c.second
-      ? ' 두 번째로 두터운 기운은 ' + c.second + '(' + c.groups[c.second] + '개)로 ' + RPT_TG[c.second].short + ' 쪽 성향이 함께 받쳐 줘요.'
+      ? ' 두 번째로 두터운 기운은 ' + c.second + '(' + c.groups[c.second] + '개)이며 ' + RPT_TG[c.second].short + ' 쪽 성향이 함께 받쳐 줘요.'
       : '';
     var inner =
       rptH3('07', '관계 · 일 · 재물 성향 상세')
@@ -3537,7 +3537,7 @@ ol.rep-list { padding-left: 19px; }
       + '<h4 class="rep-h4">오행으로 보는 관계·일의 결</h4>'
       + rptList([
         '<b>두터운 ' + esc(rptEl(s0)) + ' 기운</b> — ' + esc(RPT_ELEM[s0].strength) + '. 사람을 대할 때도 이 결이 먼저 보여요. 다만 ' + esc(RPT_ELEM[s0].over) + '.',
-        '<b>적은 ' + esc(rptEl(w0)) + ' 기운</b> — ' + esc(RPT_ELEM[w0].need) + '을 통해 채워 주면 관계와 일에서 균형이 잡혀요.'
+        '<b>적은 ' + esc(rptEl(w0)) + ' 기운</b> — 채우는 법: ' + esc(RPT_ELEM[w0].need) + '. 이 기운을 채워 주면 관계와 일에서 균형이 잡혀요.'
       ]);
     return rptPage(inner, idx, total, '관계·일·재물 성향 상세');
   }
@@ -3583,8 +3583,8 @@ ol.rep-list { padding-left: 19px; }
         + '<p class="rep-p">남겨 주신 고민은 일간 ' + dm.char + dm.elemChar + '의 강점인 “' + esc(prof.synergy) + '”와 약한 ' + esc(rptEl(c.weak0))
         + ' 기운을 함께 놓고 정리해 볼 수 있어요. 아래 세 가지 질문에 한 줄씩 답을 적어 보세요.</p>'
         + rptOl(questions)
-        + '<p class="rep-note">보완 팁 — 약한 ' + esc(rptEl(c.weak0)) + ' 기운을 ' + esc(RPT_ELEM[c.weak0].habit)
-        + '으로 채워 두면 결정을 차분히 내리는 데 도움이 됩니다. 최종 결정은 언제나 ' + who + '의 몫입니다.</p>';
+        + '<p class="rep-note">보완 팁 — 약한 ' + esc(rptEl(c.weak0)) + ' 기운 보완 루틴: ' + esc(RPT_ELEM[c.weak0].habit)
+        + '. 이런 작은 습관이 결정을 차분히 내리는 데 도움이 됩니다. 최종 결정은 언제나 ' + who + '의 몫입니다.</p>';
     } else {
       memoHtml = '<p class="rep-p">추가 고민 한 줄이 비어 있어 아직 맞춤 메모가 만들어지지 않았어요. 입력란의 <b>추가 고민 한 줄</b>에 지금 가장 마음에 걸리는 일을 한 문장으로 적고 다시 열면 이 자리에 맞춤 메모가 들어갑니다.</p>'
         + '<p class="rep-note">아래는 고민이 있을 때 함께 써 볼 기본 질문이에요.</p>'
