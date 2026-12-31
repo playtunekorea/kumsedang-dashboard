@@ -2072,6 +2072,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
     v = normTime(p.get('time') || '');
     if (v) { state.ksr_time = v; touched = true; }
     v = p.get('timeUnknown');
+    if (v === null) v = p.get('unknown');
     if (v !== null) {
       state.ksr_time_unknown = /^(1|true|yes|y|on)$/i.test(String(v).trim());
       touched = true;
@@ -2596,6 +2597,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 
   /* ---------- 오르빗노트(../orbit/) 연결 링크 ----------
      생년월일·시간·시간대(UTC+9/8)·위도·경도를 쿼리로 넘겨 0~100세 대운표를 바로 열어 준다. */
+  /* 오르빗노트(app.js cfgFromURL)가 읽는 파라미터: name·date·time·unknown·tz·place(custom이면 lat·lon)·gender(m/f) */
+  var ORBIT_PLACE = { '서울': 'seoul', '부산': 'busan', '대구': 'daegu', '광주': 'gwangju', '제주': 'jeju' };
   function updateOrbitLink() {
     if (!el.orbitLink) return;
     var reg = Core.REGIONS.filter(function (r) { return r.name === state.ksr_region; })[0] || Core.REGIONS[1];
@@ -2604,12 +2607,18 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
     var nm = (state.ksr_name || '').trim();
     if (nm) add('name', nm);
     if (state.ksr_date) add('date', state.ksr_date);
-    add('time', state.ksr_time_unknown ? '12:00' : state.ksr_time);
-    if (state.ksr_time_unknown) add('timeUnknown', '1');
+    if (state.ksr_time_unknown) add('unknown', '1');
+    else add('time', state.ksr_time || '12:00');
     add('tz', reg.tz === 'CN' ? 8 : 9);
-    var lat = REGION_LAT[reg.name];
-    if (lat) add('lat', lat);
-    add('lon', reg.lon.toFixed(4));
+    var place = ORBIT_PLACE[reg.name];
+    if (place) {
+      add('place', place);
+    } else {
+      add('place', 'custom');
+      add('lat', REGION_LAT[reg.name] || 37.5665);
+      add('lon', reg.lon.toFixed(4));
+    }
+    add('gender', state.ksr_gender === '여' ? 'f' : 'm');
     el.orbitLink.setAttribute('href', '../orbit/' + (q.length ? '?' + q.join('&') : ''));
   }
 
