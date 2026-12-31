@@ -42,6 +42,8 @@ body {
   font-size: 15px;
   line-height: 1.5;
   letter-spacing: -0.005em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   background:
     radial-gradient(1100px 520px at 82% -8%, rgba(48, 72, 160, .55) 0%, rgba(10, 18, 48, 0) 62%),
     radial-gradient(800px 460px at -5% 8%, rgba(30, 52, 128, .45) 0%, rgba(10, 18, 48, 0) 60%),
@@ -475,9 +477,12 @@ table.antar td .nowmark { font-size: 10px; font-weight: 700; color: #1c1505; bac
   .hd-actions .btn { height: 36px; padding: 0 12px; font-size: 13px; }
   #form { grid-template-columns: 1fr 1fr; }
   .f-name, .f-place, .f-tz { grid-column: span 1; }
-  .f-date, .f-time { grid-column: span 1; }
+  .f-date { grid-column: span 1; }
+  .f-time { grid-column: span 2; }
   .f-gender { grid-column: span 1; }
   .f-submit { grid-column: span 1; }
+  #customGeo { flex-wrap: wrap; }
+  #customGeo .field { width: calc(50% - 6px); }
   .field input[type=text], .field input[type=date], .field input[type=time],
   .field input[type=number], .field select { height: 38px; font-size: 13.5px; }
   .facts { gap: 6px; }
