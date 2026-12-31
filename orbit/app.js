@@ -302,7 +302,7 @@
       if (i === state.peakIdx) badges += '<span class="bd peak">★ 최대 전환기</span>';
       if (cur && cur.maha && cur.maha.n === i) badges += '<span class="bd now">현재 대운</span>';
       var ageTxt = d.isFirst
-        ? '0~' + Math.round(d.endAge) + '세 · ' + d.startLabel + ' ~ ' + d.endLabel
+        ? '0~' + Math.max(1, Math.round(d.endAge)) + '세 · ' + d.startLabel + ' ~ ' + d.endLabel
         : Math.floor(d.startAge) + '~' + Math.round(d.endAge) + '세 · ' + d.startLabel + ' ~ ' + d.endLabel;
       b.innerHTML =
         '<span class="c-top"><span class="c-sym">' + d.planet.sym + '</span><span class="c-name">' + esc(d.planet.ko) + ' 대운</span><span class="c-yrs">' + d.planet.years + '년</span></span>' +
@@ -623,7 +623,7 @@
     var cardsTitleY = axisY + 76;            // 562
     var cardsTop = cardsTitleY + 16;
     var cols = 5, gap = 14;
-    var cardW = (CW - gap * (cols - 1)) / cols, cardH = 150;
+    var cardW = (CW - gap * (cols - 1)) / cols, cardH = 168;
     var rows = Math.ceil(dashas.length / cols);
     var cardsBottom = cardsTop + rows * cardH + (rows - 1) * gap;
     var turningTitleY = cardsBottom + 52;
@@ -897,26 +897,25 @@
         ctx.fillStyle = '#ffe2a1'; ctx.fillText(pt, badgeX + 7, y + 59);
       }
       // 나이 · 연도
-      var ageLine = (d.isFirst ? ('0~' + Math.round(d.endAge) + '세') : (Math.floor(d.startAge) + '~' + Math.round(d.endAge) + '세')) + ' · ' + d.startLabel + ' ~ ' + d.endLabel;
+      var ageLine = (d.isFirst ? ('0~' + Math.max(1, Math.round(d.endAge)) + '세') : (Math.floor(d.startAge) + '~' + Math.round(d.endAge) + '세')) + ' · ' + d.startLabel + ' ~ ' + d.endLabel;
       ctx.font = font(500, 12.5); ctx.fillStyle = '#a9b4d0';
-      ctx.fillText(ageLine, x + 14, y + 84);
+      ctx.fillText(ageLine, x + 14, y + 86);
       // 키워드
       ctx.font = font(600, 12); ctx.fillStyle = '#cbd5ee';
-      ctx.fillText(d.planet.keywords.join('  ·  '), x + 14, y + 104);
+      ctx.fillText(d.planet.keywords.join('  ·  '), x + 14, y + 107);
       // 주요 전환점
       ctx.font = font(700, 10.5); ctx.fillStyle = d.planet.color;
-      ctx.fillText('주요 전환점', x + 14, y + 122);
+      ctx.fillText('주요 전환점', x + 14, y + 127);
       ctx.font = font(500, 11.5); ctx.fillStyle = '#b6c0da';
       var lines = wrapLines(ctx, d.transition, cardW - 28);
-      ctx.fillText(lines[0] || '', x + 14, y + 137);
+      ctx.fillText(lines[0] || '', x + 14, y + 144);
       if (lines[1]) {
-        // 두 번째 줄은 공간이 없으면 생략 표시 없이 잘라 그린다
         var rest = lines.slice(1).join(' ');
         var cut = rest;
         while (cut.length > 1 && ctx.measureText(cut + '…').width > cardW - 28) cut = cut.slice(0, -1);
         if (cut !== rest) cut += '…';
-        ctx.fillStyle = '#93a0c0'; ctx.font = font(500, 10.5);
-        ctx.fillText(cut, x + 14, y + 149 + 0);
+        ctx.fillStyle = '#a7b3d0';
+        ctx.fillText(cut, x + 14, y + 160);
       }
     });
 
