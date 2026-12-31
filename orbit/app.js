@@ -326,7 +326,7 @@
     var rows = d.antardashas.map(function (a) {
       var isCur = curAntar && curAntar.planet.id === a.planet.id && curAntar.startAge === a.startAge;
       return '<tr' + (isCur ? ' class="cur"' : '') + '>' +
-        '<td><span class="a-sym" style="color:' + a.planet.color + '">' + a.planet.sym + '</span><b>' + esc(a.planet.ko) + ' 소운</b><small>' + esc(a.planet.en) + '</small></td>' +
+        '<td><span class="a-sym" style="color:' + a.planet.color + '">' + a.planet.sym + '</span><b>' + esc(a.planet.ko) + '</b><span class="suf"> 소운</span><small>' + esc(a.planet.en) + '</small></td>' +
         '<td class="num">' + esc(a.startLabel + ' ~ ' + a.endLabel) + (a.isFirstPartial ? '<em class="part">출생</em>' : (a.partial ? '<em class="part">100세까지</em>' : '')) + '</td>' +
         '<td class="num">' + Math.floor(a.startAge) + '~' + Math.ceil(a.endAge) + '세</td>' +
         '<td><span class="sig sig-' + a.signal.key + '">' + a.signal.ko + '</span>' + (isCur ? '<span class="nowmark">현재</span>' : '') + '</td>' +
