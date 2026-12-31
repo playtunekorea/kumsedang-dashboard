@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오르빗노트 · 인도점성술 빔쇼타리 다샤 (0~100세) · 금세당</title>
+<meta name="description" content="생년월일과 출생 시각으로 달의 나크샤트라를 구해 빔쇼타리 다샤(대운·소운)를 0~100세 인생 타임라인으로 그리는 무료 계산기. 브라우저에서만 계산합니다.">
+<meta name="theme-color" content="#070c1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230a1230'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23f2c66d'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='10' fill='none' stroke='%23f2c66d' stroke-width='2' transform='rotate(-24 32 32)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="orbit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ 헤더 ══ -->
+  <header class="hd">
+    <div class="hd-left">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <ellipse cx="32" cy="32" rx="28" ry="11.5" stroke="#f2c66d" stroke-opacity=".65" stroke-width="1.6" transform="rotate(-24 32 32)"/>
+          <ellipse cx="32" cy="32" rx="28" ry="11.5" stroke="#8ea2ff" stroke-opacity=".45" stroke-width="1.3" transform="rotate(36 32 32)"/>
+          <circle cx="32" cy="32" r="8.5" fill="#f2c66d"/>
+          <circle cx="32" cy="32" r="13" stroke="#f2c66d" stroke-opacity=".3" stroke-width="1"/>
+          <circle cx="56.5" cy="21" r="2.6" fill="#ffe2a1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="eyebrow">Orbit Note <span class="sep">·</span> <span class="ko">금세당</span></div>
+        <h1>인도점성술 빔쇼타리 다샤<em>0~100세</em></h1>
+        <p class="lede">달의 항성황도(나크샤트라)에서 출발해 120년 주기의 대운과 소운을 그리는 인생 타임라인</p>
+      </div>
+    </div>
+    <div class="hd-actions">
+      <button type="button" class="btn gold" id="btnPng" title="지금 화면의 차트를 고화질 가로형 PNG로 저장합니다">PNG 저장</button>
+      <button type="button" class="btn" id="btnPrint" title="인쇄 대화상자를 엽니다">인쇄</button>
+    </div>
+  </header>
+
+  <!-- ══ 입력 폼 ══ -->
+  <section class="panel form-panel" aria-label="출생 정보 입력">
+    <form id="form" novalidate autocomplete="off">
+      <div class="field f-name">
+        <label for="fName">이름 <small>선택</small></label>
+        <input id="fName" type="text" maxlength="20" placeholder="예: 홍길동">
+      </div>
+      <div class="field f-date">
+        <label for="fDate">생년월일 <small>양력</small></label>
+        <input id="fDate" type="date" min="1900-01-01" max="2099-12-31">
+      </div>
+      <div class="field f-time">
+        <label for="fTime">출생 시각</label>
+        <div class="time-row">
+          <input id="fTime" type="time" value="12:00">
+          <label class="chk" for="fUnknown"><input id="fUnknown" type="checkbox"><span>시간 모름</span></label>
+        </div>
+      </div>
+      <div class="field f-place">
+        <label for="fPlace">출생지</label>
+        <select id="fPlace"></select>
+      </div>
+      <div class="field f-tz">
+        <label for="fTz">시간대</label>
+        <select id="fTz"></select>
+      </div>
+      <div class="field f-gender">
+        <label for="fGender">성별 <small>선택</small></label>
+        <select id="fGender">
+          <option value="">선택 안 함</option>
+          <option value="f">여</option>
+          <option value="m">남</option>
+        </select>
+      </div>
+      <div class="field f-submit">
+        <button type="submit" class="btn gold" id="btnCalc">다샤 계산</button>
+      </div>
+      <div id="customGeo" hidden>
+        <div class="field">
+          <label for="fLat">위도 (°N)</label>
+          <input id="fLat" type="number" step="0.0001" min="-90" max="90" value="37.5665">
+        </div>
+        <div class="field">
+          <label for="fLon">경도 (°E)</label>
+          <input id="fLon" type="number" step="0.0001" min="-180" max="180" value="126.9780">
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- ══ 출생 요약 팩트 ══ -->
+  <section class="facts" id="facts" aria-live="polite"></section>
+
+  <!-- ══ 신호등 한 줄 카드 ══ -->
+  <section class="signal" id="signal" data-sig="growth">
+    <div class="tl" aria-hidden="true"><i class="g"></i><i class="y"></i><i class="r"></i></div>
+    <div class="signal-main">
+      <div class="signal-title" id="signalTitle">계산 중</div>
+      <div class="signal-sub" id="signalSub"></div>
+    </div>
+    <div class="signal-pills" id="signalPills"></div>
+  </section>
+
+  <!-- ══ 차트 ══ -->
+  <section class="panel chart-panel" aria-label="0~100세 인생 타임라인">
+    <div class="chart-head">
+      <div class="chart-title">인생 타임라인 <span>0~100세 · 빔쇼타리 다샤</span></div>
+      <div class="chart-legend">
+        <span><i style="color:#ffd98a">┃</i>현재 나이</span>
+        <span><i style="color:#ffd98a">★</i>인생 최대 전환기</span>
+        <span><i style="color:#a9b4d0">◯</i>대운 행성</span>
+      </div>
+    </div>
+    <div class="chart-scroll" id="chartScroll">
+      <svg id="chart" viewBox="0 0 1240 506" role="img" aria-label="0세부터 100세까지의 빔쇼타리 대운 타임라인 그래프"></svg>
+    </div>
+    <p class="hint mobile-only">← 좌우로 밀어서 0~100세 전체 타임라인을 볼 수 있습니다 →</p>
+    <div class="chart-foot">
+      <p class="hint"><b>대운 밴드</b>나 아래 카드를 누르면 그 대운의 <b>소운(안타르다샤)</b>이 펼쳐집니다.</p>
+      <p class="hint" id="chartNote"></p>
+    </div>
+  </section>
+
+  <!-- ══ 대운 카드 ══ -->
+  <div class="sec-head">
+    <h2>대운별 요약 <span>Mahadasha</span></h2>
+    <p>나이 · 연도 · 행성 · 키워드 · 주요 전환점</p>
+  </div>
+  <section class="cards" id="cards" aria-label="대운별 요약 카드"></section>
+
+  <!-- ══ 소운 테이블 ══ -->
+  <section class="panel antar-panel" id="antarPanel" aria-live="polite"></section>
+
+  <!-- ══ 주요 생애 전환점 ══ -->
+  <section class="panel turning-panel" aria-label="주요 생애 전환점">
+    <h2>주요 생애 전환점 <span>Major Turning Points</span></h2>
+    <div class="turning-grid" id="turning"></div>
+  </section>
+
+  <!-- ══ 하단 안내 ══ -->
+  <footer class="foot" id="footnotes">
+    <h3>계산 기준 · 오차 안내</h3>
+    <ul id="footList"></ul>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="astronomy.browser.min.js"></script>
+<script src="orbit-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
