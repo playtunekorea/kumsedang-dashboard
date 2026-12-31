@@ -3308,10 +3308,14 @@ ol.rep-list { padding-left: 19px; }
     if (branch === 8 || branch === 9 || branch === 10) return 3;  // 신·유·술 = 가을 金
     return 4;                                                     // 해·자·축 = 겨울 水
   }
+  // 연도 기준 — 2026-12-31부터 신년운세 기준인 2027 정미년으로 앞당겨 보여 주고, 2028년부터는 해가 바뀌면 자동으로 따라간다.
+  var RPT_SEWUN_MIN_YEAR = 2027;
+  var RPT_GAN_KO = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+  var RPT_JI_KO = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
   function rptYearPillar() {
-    var y = new Date().getFullYear();
+    var y = Math.max(RPT_SEWUN_MIN_YEAR, new Date().getFullYear());
     var idx = (((y - 4) % 60) + 60) % 60;
-    return { year: y, stem: idx % 10, branch: idx % 12, label: Core.STEMS[idx % 10] + Core.BRANCHES[idx % 12] };
+    return { year: y, stem: idx % 10, branch: idx % 12, label: RPT_GAN_KO[idx % 10] + RPT_JI_KO[idx % 12] };
   }
   function rptTopics() {
     var picked = (state.ksr_topics && state.ksr_topics.length) ? state.ksr_topics.slice() : ['관계', '건강 습관'];
@@ -3510,10 +3514,10 @@ ol.rep-list { padding-left: 19px; }
       rptH3('05', '선택한 관심 주제 핵심 조언')
       + tpBlocks + tpNotice
       + '<p class="rep-note">모든 주제에 함께 적용되는 팁 — 약한 ' + esc(rptEl(c.weak0)) + ' 기운 채우는 법: ' + esc(RPT_ELEM[c.weak0].need) + '.</p>'
-      + rptH3('06', yp.year + '년 ' + yp.label + '년 · 올해 실천 요약')
+      + rptH3('06', yp.year + '년 ' + yp.label + '년 · 실천 요약')
       + '<p class="rep-p">' + esc(yearLine) + '</p>'
       + rptList(actions.map(function (a) { return esc(a); }));
-    return rptPage(inner, idx, total, '관심 주제 핵심 조언 · 올해 실천 요약');
+    return rptPage(inner, idx, total, '관심 주제 핵심 조언 · 실천 요약');
   }
 
   /* ---------- 4쪽 · 관계·일·재물 성향 상세 (십성/오행 기반) ---------- */
@@ -3741,8 +3745,8 @@ ol.rep-list { padding-left: 19px; }
       '분기마다 이 분석서를 다시 열어 달라진 점 확인하기'
     ];
     var inner =
-      rptH3('14', yp.year + '년 분기별 흐름')
-      + '<p class="rep-p">' + yp.year + '년 ' + yp.label + '년의 기운을 분기의 계절 기운과 함께 놓고, 일간 ' + dm.char + dm.elemChar + '에게 어떤 십성으로 들어오는지 정리했어요.</p>'
+      rptH3('14', yp.year + '년 ' + yp.label + '년 · 분기별 흐름')
+      + '<p class="rep-p">' + yp.label + '년의 기운을 분기의 계절 기운과 함께 놓고, 일간 ' + dm.char + dm.elemChar + '에게 어떤 십성으로 들어오는지 정리했어요.</p>'
       + qHtml
       + rptH3('15', '종합 체크리스트')
       + rptCheck(checks.map(function (t) { return esc(t); }))
@@ -3771,7 +3775,7 @@ ol.rep-list { padding-left: 19px; }
     el.reportPages.innerHTML = builders.map(function (fn, i) { return fn(c, i + 1, total); }).join('');
     el.reportViewSub.textContent = state.ksr_report_type + ' · 총 ' + total + '쪽 · 「인쇄 · PDF 저장」을 누르면 이 분석서만 ' + total + '쪽으로 저장돼요.';
     if (el.reportCtaText) {
-      el.reportCtaText.textContent = '더 깊은 풀이 — ' + (c.yp.year + 1) + '년 열두 달 흐름과 시기별 전략은 금세당 정식 사주 리포트에서 이어서 볼 수 있어요.';
+      el.reportCtaText.textContent = '더 깊은 풀이 — ' + c.yp.year + '년 열두 달 흐름과 시기별 전략은 금세당 정식 사주 리포트에서 이어서 볼 수 있어요.';
     }
   }
 
